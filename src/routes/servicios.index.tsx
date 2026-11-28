@@ -50,7 +50,7 @@ const opciones: {
   {
     id: "mentorias",
     title: "Mentorías Kaizen",
-    extra: { text: "改善", lang: "ja" },
+    extra: { text: "改善 ❤️", lang: "ja" },
     tipo: "Individual · 1:1",
     text: "Acompañamiento personalizado para conocerte, amarte y mejorarte a tu ritmo.",
   },
@@ -247,7 +247,7 @@ function PanelMentorias() {
   return (
     <>
       <p className="text-center text-xs uppercase tracking-[0.25em] text-primary">
-        Mentorías Kaizen <span lang="ja">改善</span>
+        Mentorías Kaizen <span lang="ja">改善</span> ❤️
       </p>
       <h3 className="mx-auto mt-3 max-w-2xl text-center font-serif text-3xl leading-tight">
         Un acompañamiento <span className="italic text-primary">solo para ti</span>.

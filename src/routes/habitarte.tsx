@@ -54,7 +54,7 @@ const caminos: { title: string; extra: { text: string; lang?: string }; text: Re
   },
   {
     title: "Mentorías Kaizen",
-    extra: { text: "改善", lang: "ja" },
+    extra: { text: "改善 ❤️", lang: "ja" },
     text: (
       <>
         Un acompañamiento individual y profundo basado en el proceso de{" "}
@@ -67,15 +67,26 @@ const caminos: { title: string; extra: { text: string; lang?: string }; text: Re
 ];
 
 const paraQuien = [
-  "Cambios en sus relaciones.",
-  "Divorcios o separaciones.",
-  "Etapas de soledad.",
-  "Cambios familiares.",
-  "Maternidad y transformación de roles.",
-  "Nuevas etapas de la vida.",
-  "Procesos de cambio personal.",
-  "Circunstancias que todavía no pueden o no desean cambiar.",
-  "Etapas en las que quieren seguir construyéndose sin perderse a sí mismas.",
+  {
+    title: "Para mujeres que:",
+    items: [
+      "Quieren fortalecer su autoestima y aprender a valorarse.",
+      "Desean mejorar sus relaciones personales y construir vínculos más saludables.",
+      "Necesitan aprender a establecer límites y priorizarse sin sentirse culpables.",
+      "Están atravesando cambios, separaciones o situaciones difíciles y quieren prepararse para afrontarlos mejor.",
+      "Quieren conocerse, recuperar su autenticidad y desarrollar herramientas para afrontar la vida.",
+    ],
+  },
+  {
+    title: "También es para quienes están viviendo:",
+    items: [
+      "Divorcios o separaciones.",
+      "Etapas de soledad.",
+      "Cambios familiares o transformación de roles.",
+      "Nuevas etapas y procesos de cambio personal.",
+      "Circunstancias que todavía no pueden o no desean cambiar.",
+    ],
+  },
 ];
 
 function HabitartePage() {
@@ -197,24 +208,45 @@ function HabitartePage() {
 
       {/* ¿PARA QUIÉN? */}
       <section className="border-t border-border/60 bg-secondary/40 py-20 md:py-24">
-        <div className="mx-auto max-w-3xl px-6">
-          <div className="reveal text-center">
+        <div className="mx-auto max-w-5xl px-6">
+          <div className="reveal mx-auto max-w-2xl text-center">
             <h2 className="font-serif text-3xl md:text-4xl">
               ¿Para quién es <span className="italic text-primary">Habitarte</span> ❤️?
             </h2>
-            <p className="mt-5 text-muted-foreground">Para mujeres que están atravesando:</p>
+            <p className="mt-6 font-serif text-xl italic leading-snug text-foreground/85 md:text-2xl">
+              <span className="text-primary">Habitarte</span> es para mujeres que desean trabajar en
+              sí mismas mientras atraviesan su propia vida.
+            </p>
           </div>
 
-          <ul className="reveal mx-auto mt-10 max-w-xl space-y-4">
-            {paraQuien.map((item) => (
-              <li key={item} className="flex gap-3">
-                <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/20 text-accent">
-                  <Check size={12} />
-                </span>
-                <span className="text-foreground/85">{item}</span>
-              </li>
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            {paraQuien.map((grupo, i) => (
+              <article
+                key={grupo.title}
+                className="reveal rounded-3xl border border-border bg-card p-8 md:p-10"
+                style={{ transitionDelay: `${i * 120}ms` }}
+              >
+                <h3 className="font-serif text-xl md:text-2xl">{grupo.title}</h3>
+                <ul className="mt-6 space-y-4">
+                  {grupo.items.map((item) => (
+                    <li key={item} className="flex gap-3">
+                      <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/20 text-accent">
+                        <Check size={12} />
+                      </span>
+                      <span className="leading-relaxed text-foreground/85">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
             ))}
-          </ul>
+          </div>
+
+          <p className="reveal mx-auto mt-14 max-w-2xl text-center font-serif text-xl italic leading-relaxed text-foreground/80 md:text-2xl">
+            Porque no siempre puedes cambiar lo que estás viviendo,{" "}
+            <span className="text-primary">
+              pero siempre puedes trabajar en ti mientras lo atraviesas.
+            </span>
+          </p>
         </div>
       </section>
 

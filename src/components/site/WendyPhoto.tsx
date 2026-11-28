@@ -2,10 +2,24 @@ import heroImg from "@/assets/wendy-hero.jpg";
 
 /**
  * Foto de Wendy en arco, con círculos lila detrás ("luz") y su firma debajo.
- * La foto se recorta siempre a 4:5 (anclada arriba), así el arco usa radios en %
- * y mantiene la forma en cualquier tamaño: radio vertical 40% del alto = mitad del ancho.
+ * La foto se recorta a la proporción `ratio` (4:5 por defecto, anclada arriba). El arco usa
+ * radios en %: radio vertical = mitad del ancho, expresado como % del alto (40% en 4:5),
+ * así mantiene la forma en cualquier tamaño.
  */
-export function WendyPhoto({ alt, src = heroImg }: { alt: string; src?: string }) {
+export function WendyPhoto({
+  alt,
+  src = heroImg,
+  ratio = [4, 5],
+  objectPosition = "top",
+}: {
+  alt: string;
+  src?: string;
+  ratio?: [number, number];
+  objectPosition?: string;
+}) {
+  const [w, h] = ratio;
+  const arco = `${(50 * w) / h}%`;
+
   return (
     <figure className="relative mx-auto max-w-md">
       <div className="absolute -right-6 -top-6 h-36 w-36 rounded-full bg-primary/15 md:h-44 md:w-44" />
@@ -13,14 +27,15 @@ export function WendyPhoto({ alt, src = heroImg }: { alt: string; src?: string }
 
       <div
         className="relative overflow-hidden"
-        style={{ borderRadius: "50% 50% 1.75rem 1.75rem / 40% 40% 1.75rem 1.75rem" }}
+        style={{ borderRadius: `50% 50% 1.75rem 1.75rem / ${arco} ${arco} 1.75rem 1.75rem` }}
       >
         <img
           src={src}
           alt={alt}
           width={1024}
-          height={1280}
-          className="block aspect-[4/5] h-auto w-full object-cover object-top"
+          height={Math.round((1024 * h) / w)}
+          style={{ aspectRatio: `${w} / ${h}`, objectPosition }}
+          className="block h-auto w-full object-cover"
         />
       </div>
 

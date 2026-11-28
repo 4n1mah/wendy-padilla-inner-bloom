@@ -20,7 +20,7 @@ export const services: Service[] = [
     subtitle: "Acompañamiento de Autoconocimiento",
     tagline: "El punto de partida para cualquier transformación genuina.",
     brief:
-      "Identificación de patrones emocionales, creencias limitantes, valores y propósito de vida.",
+      "Conocerte es saber quién eres, qué quieres y hacia dónde vas. Es mirar hacia adentro, identificar lo que te frena y construir tu camino desde tus propios valores y propósito.",
     intro: [
       "¿Cuántas veces has actuado en piloto automático sin entender por qué reaccionas como reaccionas, por qué repites ciertos patrones o por qué ciertas situaciones te afectan más de lo que esperarías? El autoconocimiento no es un lujo, es la base de todo cambio real.",
       "En este acompañamiento exploraremos juntas quién eres realmente: tus patrones emocionales, tus creencias limitantes, tu historia de vida y la forma en que todo eso ha moldeado tu presente. A través de herramientas de desarrollo personal, comenzaremos a descubrir tu ser auténtico y los bloqueos que te han impedido avanzar.",
@@ -47,7 +47,7 @@ export const services: Service[] = [
     tagline:
       "La relación más importante de tu vida: la que tienes contigo misma.",
     brief:
-      "Sanación de la autoimagen, límites saludables, autocompasión y autocuidado integral.",
+      "Amarte es aceptarte tal como eres, con tus luces y tus sombras, y hacer de esa aceptación el punto de partida hacia tu mejora continua.",
     intro: [
       "Es tiempo de parar, de dejar de abandonarte y empezar a habitarte.",
       "Vivimos en una época que nos empuja constantemente hacia afuera — hacia la aprobación externa, la comparación, la productividad sin descanso — y en ese proceso, muchas veces nos vamos abandonando a nosotras mismas sin darnos cuenta. La autoestima real no se construye con afirmaciones frente al espejo ni con hábitos de mañana perfectos. Se construye desde adentro, desde la raíz.",
@@ -70,10 +70,10 @@ export const services: Service[] = [
     n: "03",
     slug: "mejorate",
     title: "Mejórate",
-    subtitle: "Mentoría Kaizen de Crecimiento Personal",
+    subtitle: "Mentoría Kaizen de Desarrollo Personal a través del Ser",
     tagline: "Pequeños pasos sostenidos que generan grandes cambios.",
     brief:
-      "Diseño de un plan de vida personalizado, seguimiento mensual, manejo de bloqueos.",
+      "Diseño de un plan de vida personalizado que se ajuste a lo que realmente quieres y mereces.",
     intro: [
       "La filosofía Kaizen nos enseña que la mejora continua no viene de los grandes saltos ni de las resoluciones de año nuevo que duran dos semanas. Viene de la consistencia, de los pequeños compromisos diarios, de decidir cada día ser un poco mejor que ayer — no comparándote con nadie más, sino con la versión de ti que eras ayer.",
       "En esta mentoría diseñaremos juntas un plan de vida real, alineado con quién eres y hacia dónde quieres ir. No un plan idealizado ni perfecto, sino uno que tenga en cuenta tus recursos, tu ritmo y tu ser auténtico.",

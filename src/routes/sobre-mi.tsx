@@ -50,13 +50,19 @@ function SobreMi() {
 
           {/* Imagen */}
           <div className="reveal">
-            <WendyPhoto src={sobreMiImg} alt="Wendy Padilla, psicóloga y facilitadora" />
+            {/* Foto sentada: marco más alto (3:5) y anclado abajo para que se vean las manos */}
+            <WendyPhoto
+              src={sobreMiImg}
+              ratio={[3, 5]}
+              objectPosition="bottom"
+              alt="Wendy Padilla sentada, psicóloga y facilitadora"
+            />
 
             {/* Frase bajo la foto (la firma ya está en el pie de la foto) */}
             <blockquote className="mx-auto mt-8 max-w-md text-center">
               <span className="mx-auto block h-px w-12 bg-accent" />
               <p className="mt-6 font-serif text-2xl italic leading-snug text-foreground/80">
-                «Siempre se puede ser y estar mejor».
+                Siempre se puede ser y estar mejor.
               </p>
             </blockquote>
           </div>
