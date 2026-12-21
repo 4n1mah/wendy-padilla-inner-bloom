@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -118,102 +118,99 @@ export function StartCTA({ onStart }: { onStart: () => void }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Datos: una pregunta a la vez                                        */
+/* Datos: la sección completa de una vez                               */
 /* ------------------------------------------------------------------ */
 
-export function QuestionField({
-  b,
-  index,
-  onDone,
-  compact = false,
-}: {
-  b: Booking;
-  index: number;
-  onDone: () => void;
-  compact?: boolean;
-}) {
-  const c = CAMPOS[index];
-  const [touched, setTouched] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const error = b.errorCampo(index);
+const inputCls =
+  "mt-1.5 w-full rounded-full border bg-background px-5 py-3.5 text-base outline-none transition-colors focus:border-primary";
 
-  useEffect(() => {
-    setTouched(false);
-    inputRef.current?.focus({ preventScroll: true });
-  }, [index]);
+export function DatosForm({ b, onNext }: { b: Booking; onNext: () => void }) {
+  const [intentado, setIntentado] = useState(false);
+  const errores = CAMPOS.map((_, i) => b.errorCampo(i));
 
-  const submit = () => {
-    setTouched(true);
-    if (!error) onDone();
-  };
-
-  if (c.type === "pais") {
+  const field = (i: number) => {
+    const c = CAMPOS[i];
+    const error = intentado ? errores[i] : null;
+    const id = `agenda-${c.key}`;
     return (
-      <div>
-        {!compact && <QuestionTitle c={c} />}
-        <div className="mt-5 grid gap-3">
-          {PAISES.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => {
-                b.setDato("pais", p.id);
-                setTimeout(onDone, 180);
-              }}
-              className={cx(
-                "flex items-center justify-between rounded-2xl border px-5 py-4 text-left transition-all hover:border-primary/60 hover:bg-secondary/50",
-                b.datos.pais === p.id
-                  ? "border-primary bg-secondary/70"
-                  : "border-border bg-background",
-              )}
-            >
-              <span className="text-foreground">{p.label}</span>
-              <span className="text-xs uppercase tracking-widest text-muted-foreground">
-                {p.hint}
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        submit();
-      }}
-    >
-      {!compact && <QuestionTitle c={c} />}
-      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+      <div key={c.key}>
+        <label htmlFor={id} className="text-xs uppercase tracking-widest text-muted-foreground">
+          {c.label}
+        </label>
         <input
-          ref={inputRef}
+          id={id}
           type={c.type ?? "text"}
           inputMode={c.type === "tel" ? "tel" : undefined}
           autoComplete={c.autoComplete}
           placeholder={c.placeholder}
           value={b.datos[c.key]}
           onChange={(e) => b.setDato(c.key, e.target.value)}
-          aria-label={c.pregunta}
-          aria-invalid={touched && !!error}
-          className="w-full flex-1 rounded-full border border-border bg-background px-6 py-4 text-base outline-none transition-colors focus:border-primary"
+          aria-invalid={!!error}
+          className={cx(inputCls, error ? "border-destructive" : "border-border")}
         />
-        <PrimaryButton type="submit" className="sm:px-6">
-          Continuar <ArrowRight size={16} />
+        {c.ayuda && !error && (
+          <p className="mt-1.5 px-2 text-xs text-muted-foreground">{c.ayuda}</p>
+        )}
+        {error && <p className="mt-1.5 px-2 text-xs text-destructive">{error}</p>}
+      </div>
+    );
+  };
+
+  const iPais = CAMPOS.findIndex((c) => c.key === "pais");
+  const errorPais = intentado ? errores[iPais] : null;
+
+  return (
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        setIntentado(true);
+        if (errores.every((er) => er === null)) onNext();
+      }}
+      className="space-y-5"
+    >
+      <div className="grid gap-5 sm:grid-cols-2">
+        {field(CAMPOS.findIndex((c) => c.key === "nombre"))}
+        {field(CAMPOS.findIndex((c) => c.key === "apellido"))}
+      </div>
+
+      <fieldset>
+        <legend className="text-xs uppercase tracking-widest text-muted-foreground">
+          {CAMPOS[iPais].label}
+        </legend>
+        <div className="mt-1.5 grid gap-2 sm:grid-cols-3">
+          {PAISES.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => b.setDato("pais", p.id)}
+              aria-pressed={b.datos.pais === p.id}
+              className={cx(
+                "rounded-2xl border px-4 py-3 text-left transition-all hover:border-primary/60",
+                b.datos.pais === p.id
+                  ? "border-primary bg-secondary/70"
+                  : "border-border bg-background",
+              )}
+            >
+              <span className="block text-sm text-foreground">{p.label}</span>
+              <span className="block text-[0.65rem] uppercase tracking-widest text-muted-foreground">
+                {p.hint}
+              </span>
+            </button>
+          ))}
+        </div>
+        {errorPais && <p className="mt-1.5 px-2 text-xs text-destructive">{errorPais}</p>}
+      </fieldset>
+
+      {field(CAMPOS.findIndex((c) => c.key === "telefono"))}
+      {field(CAMPOS.findIndex((c) => c.key === "email"))}
+
+      <div className="flex justify-end pt-2">
+        <PrimaryButton type="submit" className="w-full sm:w-auto">
+          Siguiente <ArrowRight size={16} />
         </PrimaryButton>
       </div>
-      <p className="mt-3 min-h-5 px-2 text-sm text-destructive">{touched && error ? error : ""}</p>
     </form>
-  );
-}
-
-function QuestionTitle({ c }: { c: (typeof CAMPOS)[number] }) {
-  return (
-    <>
-      <h2 className="font-serif text-3xl leading-tight md:text-4xl">{c.pregunta}</h2>
-      {c.ayuda && <p className="mt-2 text-sm text-muted-foreground">{c.ayuda}</p>}
-    </>
   );
 }
 
@@ -223,7 +220,7 @@ function QuestionTitle({ c }: { c: (typeof CAMPOS)[number] }) {
 
 const MAX_MESES = 3;
 
-export function BookingCalendar({ b, onPick }: { b: Booking; onPick: () => void }) {
+export function BookingCalendar({ b }: { b: Booking }) {
   const hoy = useMemo(() => {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
@@ -296,7 +293,6 @@ export function BookingCalendar({ b, onPick }: { b: Booking; onPick: () => void 
               disabled={!ok}
               onClick={() => {
                 b.setFecha(d);
-                setTimeout(onPick, 220);
               }}
               aria-label={fmtFecha(d)}
               aria-pressed={selected}
@@ -344,7 +340,7 @@ export function BookingCalendar({ b, onPick }: { b: Booking; onPick: () => void 
 /* Servicio                                                            */
 /* ------------------------------------------------------------------ */
 
-export function ServicePicker({ b, onPick }: { b: Booking; onPick: () => void }) {
+export function ServicePicker({ b }: { b: Booking }) {
   return (
     <div className="grid gap-3">
       {services.map((s) => {
@@ -355,7 +351,6 @@ export function ServicePicker({ b, onPick }: { b: Booking; onPick: () => void })
             type="button"
             onClick={() => {
               b.setServicio(s.slug);
-              setTimeout(onPick, 220);
             }}
             aria-pressed={selected}
             className={cx(
@@ -400,7 +395,7 @@ export function ServicePicker({ b, onPick }: { b: Booking; onPick: () => void })
 
 const ICONOS = { Mañana: Sunrise, Tarde: Sun, Noche: Moon } as const;
 
-export function TimePicker({ b, onPick }: { b: Booking; onPick: () => void }) {
+export function TimePicker({ b }: { b: Booking }) {
   const fecha = b.fecha ?? new Date();
   const mostrarNY = b.datos.pais === "US";
   return (
@@ -427,7 +422,6 @@ export function TimePicker({ b, onPick }: { b: Booking; onPick: () => void }) {
                       type="button"
                       onClick={() => {
                         b.setHora(h.id);
-                        setTimeout(onPick, 220);
                       }}
                       aria-pressed={selected}
                       className={cx(

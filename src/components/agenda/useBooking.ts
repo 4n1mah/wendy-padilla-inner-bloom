@@ -15,7 +15,6 @@ import { waLink } from "@/lib/site";
 
 export function useBooking(initialServicio?: Slug) {
   const [step, setStep] = useState<Step>("inicio");
-  const [campo, setCampo] = useState(0);
   const [datos, setDatos] = useState<Datos>({
     nombre: "",
     apellido: "",
@@ -60,7 +59,6 @@ export function useBooking(initialServicio?: Slug) {
   };
 
   const back = () => {
-    if (step === "datos" && campo > 0) return setCampo(campo - 1);
     const i = STEPS.findIndex((s) => s.id === step);
     go(i <= 0 ? "inicio" : STEPS[i - 1].id);
   };
@@ -79,8 +77,6 @@ export function useBooking(initialServicio?: Slug) {
     go,
     next,
     back,
-    campo,
-    setCampo,
     errorCampo,
     datos,
     setDato: (k: keyof Datos, v: string) => setDatos((d) => ({ ...d, [k]: v })),

@@ -34,7 +34,7 @@ export const STEPS: { id: Exclude<Step, "inicio" | "listo">; label: string }[] =
 
 export type Campo = {
   key: keyof Datos;
-  pregunta: string;
+  label: string;
   ayuda?: string;
   placeholder?: string;
   type?: "text" | "tel" | "email" | "pais";
@@ -45,29 +45,28 @@ export type Campo = {
 export const CAMPOS: Campo[] = [
   {
     key: "nombre",
-    pregunta: "¿Cuál es tu nombre?",
+    label: "Nombre",
     placeholder: "Tu nombre",
     autoComplete: "given-name",
     schema: z.string().trim().min(2, "Escribe tu nombre").max(60),
   },
   {
     key: "apellido",
-    pregunta: "¿Y tu apellido?",
+    label: "Apellido",
     placeholder: "Tu apellido",
     autoComplete: "family-name",
     schema: z.string().trim().min(2, "Escribe tu apellido").max(60),
   },
   {
     key: "pais",
-    pregunta: "¿Desde dónde te conectas?",
-    ayuda: "Así te mostramos el precio en tu moneda.",
+    label: "¿Desde dónde te conectas?",
     type: "pais",
     schema: z.enum(["DO", "US", "OTRO"], { message: "Elige una opción" }),
   },
   {
     key: "telefono",
-    pregunta: "¿A qué número de WhatsApp te escribimos?",
-    ayuda: "Por ahí te llegará la confirmación de tu cita.",
+    label: "WhatsApp",
+    ayuda: "Por aquí te llegará la confirmación de tu cita.",
     placeholder: "+1 809 000 0000",
     type: "tel",
     autoComplete: "tel",
@@ -78,7 +77,7 @@ export const CAMPOS: Campo[] = [
   },
   {
     key: "email",
-    pregunta: "¿Y tu correo electrónico?",
+    label: "Correo electrónico",
     placeholder: "tucorreo@ejemplo.com",
     type: "email",
     autoComplete: "email",
@@ -160,9 +159,6 @@ export const MESES = [
   "diciembre",
 ];
 export const DIAS_CORTOS = ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"];
-
-/** Primera letra en mayúscula ("lunes, 21…" → "Lunes, 21…"). */
-export const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export const fmtFecha = (d: Date, opts: Intl.DateTimeFormatOptions = {}) =>
   d.toLocaleDateString("es-DO", { weekday: "long", day: "numeric", month: "long", ...opts });
