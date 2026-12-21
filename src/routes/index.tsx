@@ -294,7 +294,7 @@ function Home() {
               to="/agenda"
               className="rounded-full bg-primary px-7 py-3.5 text-sm text-primary-foreground transition-opacity hover:opacity-90"
             >
-              Agendar sesión
+              Agendar mentoría
             </Link>
 
             <Link
