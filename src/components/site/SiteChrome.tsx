@@ -101,7 +101,7 @@ export function SiteHeader() {
               tabIndex={open ? 0 : -1}
               className="mt-6 rounded-full bg-primary px-6 py-3.5 text-center text-sm text-primary-foreground shadow-sm"
             >
-              Agendar sesión
+              Agendar acompañamiento
             </Link>
           </nav>
         </div>
@@ -177,7 +177,7 @@ export function SiteFooter() {
             to="/agenda"
             className="mt-6 inline-flex rounded-full bg-primary px-6 py-2.5 text-sm text-primary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
           >
-            Agendar sesión
+            Agendar acompañamiento
           </Link>
         </div>
       </div>
