@@ -10,6 +10,9 @@ export type Service = {
   dirigido: string;
   modalidad: string;
   waMsg: string;
+  /** Precio por sesión. PRECIOS DE EJEMPLO para la maqueta de Agenda: Wendy debe confirmarlos. */
+  precio: { DOP: number; USD: number };
+  duracion: string;
 };
 
 export const services: Service[] = [
@@ -38,6 +41,8 @@ export const services: Service[] = [
     modalidad: "Acompañamiento individual online",
     waMsg:
       "Hola Wendy, quiero información sobre el acompañamiento de Conócete.",
+    precio: { DOP: 3500, USD: 60 },
+    duracion: "60 min",
   },
   {
     n: "02",
@@ -65,6 +70,8 @@ export const services: Service[] = [
       "Mujeres y personas que se exigen demasiado, que se critican constantemente, que ponen a los demás por encima de sí mismas, o que sienten que nunca son 'suficiente'; también en procesos de recuperación emocional o saliendo de relaciones que drenaron su autoestima.",
     modalidad: "Acompañamiento individual online",
     waMsg: "Hola Wendy, quiero información sobre el acompañamiento de Ámate.",
+    precio: { DOP: 3500, USD: 60 },
+    duracion: "60 min",
   },
   {
     n: "03",
@@ -89,6 +96,8 @@ export const services: Service[] = [
       "Personas que ya tienen cierto nivel de autoconocimiento y están listas para pasar a la acción, que saben lo que quieren pero no logran avanzar consistentemente.",
     modalidad: "Mentoría individual online",
     waMsg: "Hola Wendy, quiero información sobre la mentoría Mejórate.",
+    precio: { DOP: 4500, USD: 75 },
+    duracion: "75 min",
   },
 ];
 
