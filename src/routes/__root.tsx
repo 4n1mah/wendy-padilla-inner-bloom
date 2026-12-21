@@ -47,10 +47,25 @@ function NotFoundComponent() {
   );
 }
 
+// Tras publicar una versión nueva, quien ya tenía la página abierta pide
+// archivos de la versión anterior que ya no existen. En ese caso basta con
+// recargar la página una vez para obtener la versión nueva.
+const CHUNK_ERROR =
+  /dynamically imported module|Importing a module script failed|Failed to fetch|Loading chunk|ChunkLoadError|MIME type/i;
+const RELOAD_KEY = "wp-reload-tras-error";
+
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
+    if (CHUNK_ERROR.test(String(error instanceof Error ? error.message : error))) {
+      const ultimo = Number(sessionStorage.getItem(RELOAD_KEY) ?? 0);
+      if (Date.now() - ultimo > 10_000) {
+        sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+        window.location.reload();
+        return;
+      }
+    }
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
@@ -68,6 +83,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             onClick={() => {
               router.invalidate();
               reset();
+              window.location.reload();
             }}
             className="inline-flex items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm text-primary-foreground transition-opacity hover:opacity-90"
           >
