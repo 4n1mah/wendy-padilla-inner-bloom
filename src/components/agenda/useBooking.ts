@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CAMPOS,
   STEPS,
+  diaDisponible,
   getServicio,
   monedaPorPais,
   mensajeWhatsApp,
@@ -11,6 +12,32 @@ import {
   type Step,
 } from "@/lib/booking";
 import { waLink } from "@/lib/site";
+
+// El progreso se guarda en esta pestaña para que no se pierda al refrescar.
+// sessionStorage se borra al cerrar la pestaña, así los datos no quedan en el equipo.
+const STORAGE_KEY = "wp-agenda";
+const PASOS_GUARDABLES: Step[] = ["datos", "servicio", "fecha", "resumen"];
+
+type Guardado = {
+  step: Step;
+  datos: Datos;
+  servicio: Slug | null;
+  fecha: string | null; // AAAA-MM-DD
+  hora: string | null;
+  monedaManual: Moneda | null;
+};
+
+const fechaATexto = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+function leerGuardado(): Guardado | null {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Guardado) : null;
+  } catch {
+    return null;
+  }
+}
 
 export function useBooking(initialServicio?: Slug) {
   const [step, setStep] = useState<Step>("inicio");
@@ -25,6 +52,49 @@ export function useBooking(initialServicio?: Slug) {
   const [fecha, setFecha] = useState<Date | null>(null);
   const [hora, setHora] = useState<string | null>(null);
   const [monedaManual, setMonedaManual] = useState<Moneda | null>(null);
+  const [cargado, setCargado] = useState(false);
+
+  // Recupera el progreso al entrar (después de montar, para no romper el render del servidor).
+  useEffect(() => {
+    const g = leerGuardado();
+    if (g && PASOS_GUARDABLES.includes(g.step)) {
+      const hoy = new Date();
+      hoy.setHours(0, 0, 0, 0);
+      const [y, m, d] = (g.fecha ?? "").split("-").map(Number);
+      const f = g.fecha ? new Date(y, m - 1, d) : null;
+      const fechaValida = f && !isNaN(f.getTime()) && diaDisponible(f, hoy) ? f : null;
+      setDatos((prev) => ({ ...prev, ...g.datos }));
+      setServicio(g.servicio ?? initialServicio ?? null);
+      setFecha(fechaValida);
+      setHora(fechaValida ? g.hora : null);
+      setMonedaManual(g.monedaManual);
+      // Si la fecha guardada ya pasó, vuelve al paso de fecha.
+      setStep(!fechaValida && g.step === "resumen" ? "fecha" : g.step);
+    }
+    setCargado(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!cargado) return;
+    try {
+      if (PASOS_GUARDABLES.includes(step)) {
+        const g: Guardado = {
+          step,
+          datos,
+          servicio,
+          fecha: fecha ? fechaATexto(fecha) : null,
+          hora,
+          monedaManual,
+        };
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(g));
+      } else {
+        sessionStorage.removeItem(STORAGE_KEY);
+      }
+    } catch {
+      /* almacenamiento no disponible: se sigue sin guardar */
+    }
+  }, [cargado, step, datos, servicio, fecha, hora, monedaManual]);
 
   // El plan se preselecciona según el país; la persona puede elegir el otro.
   const moneda = monedaManual ?? monedaPorPais(datos.pais);
@@ -89,6 +159,7 @@ export function useBooking(initialServicio?: Slug) {
     reserva,
     enlacePago,
     agendar,
+    cargado,
   };
 }
 

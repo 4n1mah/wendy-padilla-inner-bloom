@@ -47,7 +47,10 @@ function AgendaPage() {
   };
 
   return (
-    <section className="py-16 md:py-24">
+    // Se oculta un instante hasta recuperar el progreso guardado, para no ver el inicio parpadear.
+    <section
+      className={`py-16 transition-opacity duration-300 md:py-24 ${b.cargado ? "" : "opacity-0"}`}
+    >
       <div className="mx-auto max-w-5xl px-6">
         {b.step === "inicio" ? (
           <StartCTA onStart={start} leaving={leaving} />

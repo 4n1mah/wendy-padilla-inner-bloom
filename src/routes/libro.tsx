@@ -43,14 +43,14 @@ function LibroPage() {
             Libro
           </p>
 
-          <h1 className="mt-5 font-script text-gold-gradient text-[64px] leading-[0.98] md:text-[86px]">
+          <h1 className="mt-2 font-script text-gold-gradient text-[64px] leading-[0.98] md:text-[86px]">
             Cuando me
             <br />
             amé de verdad
           </h1>
 
           {/* Separador dorado con ramita */}
-          <div aria-hidden="true" className="mt-5 flex items-center gap-2.5 text-book-gold-ink">
+          <div aria-hidden="true" className="mt-2 flex items-center gap-2.5 text-book-gold-ink">
             <span className="h-px w-[46px] bg-current opacity-70" />
             <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]">
               <g

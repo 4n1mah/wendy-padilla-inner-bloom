@@ -259,11 +259,11 @@ export function BookingCalendar({ b }: { b: Booking }) {
           onClick={() => setOffset((o) => o - 1)}
           disabled={offset === 0}
           aria-label="Mes anterior"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-border transition-colors hover:border-primary/60 hover:bg-secondary disabled:opacity-30"
+          className="flex h-10 w-10 md:h-8 md:w-8 items-center justify-center rounded-full border border-border transition-colors hover:border-primary/60 hover:bg-secondary disabled:opacity-30"
         >
           <ChevronLeft size={18} />
         </button>
-        <p key={`${y}-${m}`} className="panel-in font-serif text-2xl md:text-3xl">
+        <p key={`${y}-${m}`} className="panel-in font-serif text-2xl">
           <span className="capitalize italic text-primary">{MESES[m]}</span>{" "}
           <span className="text-muted-foreground">{y}</span>
         </p>
@@ -272,17 +272,17 @@ export function BookingCalendar({ b }: { b: Booking }) {
           onClick={() => setOffset((o) => o + 1)}
           disabled={offset >= MAX_MESES - 1}
           aria-label="Mes siguiente"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-border transition-colors hover:border-primary/60 hover:bg-secondary disabled:opacity-30"
+          className="flex h-10 w-10 md:h-8 md:w-8 items-center justify-center rounded-full border border-border transition-colors hover:border-primary/60 hover:bg-secondary disabled:opacity-30"
         >
           <ChevronRight size={18} />
         </button>
       </div>
 
-      <div className="mt-6 grid grid-cols-7 gap-1.5 text-center">
+      <div className="mt-6 grid grid-cols-7 gap-1.5 text-center md:mt-4 md:gap-1">
         {DIAS_CORTOS.map((d) => (
           <div
             key={d}
-            className="pb-2 text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground"
+            className="pb-2 text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground md:tracking-normal"
           >
             {d}
           </div>
@@ -303,7 +303,7 @@ export function BookingCalendar({ b }: { b: Booking }) {
               aria-label={fmtFecha(d)}
               aria-pressed={selected}
               className={cx(
-                "relative flex aspect-square flex-col items-center justify-center rounded-2xl text-sm transition-all md:text-base",
+                "relative flex aspect-square flex-col items-center justify-center rounded-2xl text-sm transition-all md:rounded-xl",
                 !ok && "cursor-not-allowed text-muted-foreground/35",
                 ok &&
                   !selected &&
@@ -316,11 +316,11 @@ export function BookingCalendar({ b }: { b: Booking }) {
               {ok && !selected && (
                 <span
                   aria-hidden
-                  className="absolute bottom-1.5 h-1 w-1 rounded-full bg-accent/70"
+                  className="absolute bottom-1.5 h-1 w-1 rounded-full bg-accent/70 md:bottom-1"
                 />
               )}
               {isToday && !selected && (
-                <span className="absolute top-1 text-[0.5rem] uppercase tracking-wider text-primary">
+                <span className="absolute top-1 text-[0.5rem] uppercase tracking-wider text-primary md:top-0.5 md:text-[0.45rem]">
                   hoy
                 </span>
               )}
@@ -329,7 +329,7 @@ export function BookingCalendar({ b }: { b: Booking }) {
         })}
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground md:mt-4 md:gap-x-4">
         <span className="inline-flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-accent/70" /> Disponible
         </span>
@@ -400,18 +400,22 @@ export function ServicePicker({ b }: { b: Booking }) {
 /* ------------------------------------------------------------------ */
 
 export function TimePicker({ b }: { b: Booking }) {
-  if (!b.fecha) return null;
+  if (!b.fecha)
+    return (
+      <div className="hidden items-center justify-center rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground md:flex">
+        Elige un día para ver las horas disponibles.
+      </div>
+    );
   const fecha = b.fecha;
   const mostrarNY = b.datos.pais === "US";
   return (
-    <div className="panel-in mt-8 border-t border-border pt-8">
-      <p className="text-xs uppercase tracking-[0.2em] text-primary">
-        Horas disponibles · <span className="normal-case tracking-normal">{fmtFecha(fecha)}</span>
-      </p>
+    <div className="panel-in mt-8 border-t border-border pt-8 md:mt-0 md:border-t-0 md:pt-0">
+      <p className="text-xs uppercase tracking-[0.2em] text-primary">Horas disponibles</p>
+      <p className="mt-1 font-serif text-xl first-letter:uppercase">{fmtFecha(fecha)}</p>
       <p className="mt-1 text-xs text-muted-foreground">
         Hora de República Dominicana{mostrarNY && " (debajo, la de Nueva York)"}
       </p>
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-2">
         {HORARIOS.map((h) => {
           const selected = b.hora === h.id;
           const ny = mostrarNY ? horaNY(h, fecha) : null;
@@ -422,13 +426,13 @@ export function TimePicker({ b }: { b: Booking }) {
               onClick={() => b.setHora(h.id)}
               aria-pressed={selected}
               className={cx(
-                "rounded-2xl border px-3 py-3 text-center transition-all hover:-translate-y-0.5",
+                "rounded-2xl border px-3 py-3 text-center transition-all hover:-translate-y-0.5 md:rounded-xl md:px-2 md:py-2",
                 selected
                   ? "border-primary bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-md"
                   : "border-border bg-background hover:border-primary/60",
               )}
             >
-              <span className="block text-base">{fmtHora(h, fecha)}</span>
+              <span className="block text-base md:text-sm">{fmtHora(h, fecha)}</span>
               {ny && (
                 <span
                   className={cx(
