@@ -23,7 +23,7 @@ const TITULOS = {
   servicio: { titulo: "¿Qué acompañamiento buscas?", ayuda: "Elige el servicio para tu sesión." },
   fecha: {
     titulo: "¿Qué día y a qué hora?",
-    ayuda: "Elige una fecha y debajo verás las horas disponibles.",
+    ayuda: "Elige una fecha para ver las horas disponibles.",
   },
   resumen: { titulo: "Revisa tu reserva", ayuda: "Confirma los detalles y elige tu plan de pago." },
 } as const;
@@ -87,10 +87,10 @@ export function BookingFlow({ b }: { b: Booking }) {
           {b.step === "datos" && <DatosForm b={b} onNext={b.next} />}
           {b.step === "servicio" && <ServicePicker b={b} />}
           {b.step === "fecha" && (
-            <>
+            <div className="md:grid md:grid-cols-[minmax(0,1fr)_13rem] md:items-start md:gap-8">
               <BookingCalendar b={b} />
               <TimePicker b={b} />
-            </>
+            </div>
           )}
           {b.step === "resumen" && <Summary b={b} onEdit={(s) => b.go(s)} />}
 

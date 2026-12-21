@@ -243,13 +243,13 @@ function Home() {
               Mi libro
             </p>
 
-            <h2 className="mt-5 font-script text-gold-gradient text-[56px] leading-[0.98] md:text-[72px]">
+            <h2 className="mt-2 font-script text-gold-gradient text-[56px] leading-[0.98] md:text-[72px]">
               Cuando me
               <br />
               amé de verdad
             </h2>
 
-            <p className="mt-5 font-serif text-2xl italic leading-snug text-foreground/85">
+            <p className="mt-2 font-serif text-2xl italic leading-snug text-foreground/85">
               Cómo dejar de abandonarte y empezar a habitarte.
             </p>
 
