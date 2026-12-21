@@ -49,16 +49,16 @@ export function SiteHeader() {
               key={l.to}
               to={l.to}
               activeOptions={{ exact: l.to === "/" }}
-              className="relative px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-primary data-[status=active]:text-primary after:absolute after:inset-x-3 after:-bottom-0.5 after:h-px after:origin-center after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:after:scale-x-100 data-[status=active]:after:scale-x-100"
+              className="relative whitespace-nowrap px-2 py-2 text-sm text-muted-foreground transition-colors hover:text-primary data-[status=active]:text-primary after:absolute after:inset-x-2 xl:px-3 xl:after:inset-x-3 after:-bottom-0.5 after:h-px after:origin-center after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:after:scale-x-100 data-[status=active]:after:scale-x-100"
             >
               {l.label}
             </Link>
           ))}
           <Link
             to="/agenda"
-            className="ml-4 rounded-full bg-primary px-6 py-2.5 text-sm text-primary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+            className="ml-2 whitespace-nowrap rounded-full bg-primary px-5 py-2.5 xl:ml-4 xl:px-6 text-sm text-primary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
           >
-            Agendar
+            Agendar mentoría
           </Link>
         </nav>
 
