@@ -16,11 +16,16 @@ import type { Booking } from "./useBooking";
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 const TITULOS = {
-  datos: { titulo: "Cuéntanos sobre ti", ayuda: "Solo lo necesario para confirmar tu cita." },
-  fecha: { titulo: "¿Qué día te queda mejor?", ayuda: "Elige una fecha disponible." },
+  datos: {
+    titulo: "Cuéntanos sobre ti",
+    ayuda: "Queremos saber más de ti para comenzar tu mentoría.",
+  },
   servicio: { titulo: "¿Qué acompañamiento buscas?", ayuda: "Elige el servicio para tu sesión." },
-  hora: { titulo: "¿A qué hora?", ayuda: "Por ahora todos los horarios están disponibles." },
-  resumen: { titulo: "Revisa tu reserva", ayuda: "Confirma los detalles y elige cómo pagar." },
+  fecha: {
+    titulo: "¿Qué día y a qué hora?",
+    ayuda: "Elige una fecha y debajo verás las horas disponibles.",
+  },
+  resumen: { titulo: "Revisa tu reserva", ayuda: "Confirma los detalles y elige tu plan de pago." },
 } as const;
 
 /** Proceso de reserva por pasos: cada sección se muestra completa y se avanza con "Siguiente". */
@@ -39,14 +44,10 @@ export function BookingFlow({ b }: { b: Booking }) {
 
   const t = TITULOS[b.step];
   const progress = (b.stepIndex + 1) / STEPS.length;
-  const listo = {
-    fecha: b.completos.fecha,
-    servicio: b.completos.servicio,
-    hora: b.completos.hora,
-  };
+  const listo = { servicio: b.completos.servicio, fecha: b.completos.fecha };
 
   return (
-    <div ref={ref} className="mx-auto max-w-2xl scroll-mt-28">
+    <div ref={ref} className="flow-in mx-auto max-w-2xl scroll-mt-28">
       <div className="mb-8">
         <div className="flex justify-between text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground">
           {STEPS.map((s, i) => (
@@ -84,21 +85,24 @@ export function BookingFlow({ b }: { b: Booking }) {
           </div>
 
           {b.step === "datos" && <DatosForm b={b} onNext={b.next} />}
-          {b.step === "fecha" && <BookingCalendar b={b} />}
           {b.step === "servicio" && <ServicePicker b={b} />}
-          {b.step === "hora" && <TimePicker b={b} />}
+          {b.step === "fecha" && (
+            <>
+              <BookingCalendar b={b} />
+              <TimePicker b={b} />
+            </>
+          )}
           {b.step === "resumen" && <Summary b={b} onEdit={(s) => b.go(s)} />}
 
-          {(b.step === "fecha" || b.step === "servicio" || b.step === "hora") && (
+          {(b.step === "servicio" || b.step === "fecha") && (
             <div className="mt-8 flex flex-col-reverse items-center justify-end gap-3 sm:flex-row sm:gap-4">
               {!listo[b.step] && (
                 <span className="text-xs text-muted-foreground">
-                  {b.step === "fecha"
-                    ? "Elige un día"
-                    : b.step === "servicio"
-                      ? "Elige un servicio"
-                      : "Elige una hora"}{" "}
-                  para continuar
+                  {b.step === "servicio"
+                    ? "Elige un servicio para continuar"
+                    : b.fecha
+                      ? "Elige una hora para continuar"
+                      : "Elige un día para continuar"}
                 </span>
               )}
               <PrimaryButton

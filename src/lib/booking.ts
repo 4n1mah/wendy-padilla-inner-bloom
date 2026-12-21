@@ -7,7 +7,6 @@ import { services, type Service } from "@/lib/services";
 
 export type Pais = "DO" | "US" | "OTRO";
 export type Moneda = "DOP" | "USD";
-export type MetodoPago = "tarjeta_dop" | "transferencia" | "paypal";
 export type Slug = Service["slug"];
 
 export type Datos = {
@@ -18,18 +17,17 @@ export type Datos = {
   email: string;
 };
 
-export type Step = "inicio" | "datos" | "fecha" | "servicio" | "hora" | "resumen" | "listo";
+export type Step = "inicio" | "datos" | "servicio" | "fecha" | "resumen" | "listo";
 
 export const STEPS: { id: Exclude<Step, "inicio" | "listo">; label: string }[] = [
   { id: "datos", label: "Tus datos" },
-  { id: "fecha", label: "Fecha" },
   { id: "servicio", label: "Servicio" },
-  { id: "hora", label: "Hora" },
-  { id: "resumen", label: "Resumen" },
+  { id: "fecha", label: "Fecha y hora" },
+  { id: "resumen", label: "Resumen y pago" },
 ];
 
 /* ------------------------------------------------------------------ */
-/* Preguntas del formulario progresivo                                 */
+/* Campos del formulario de datos                                      */
 /* ------------------------------------------------------------------ */
 
 export type Campo = {
@@ -59,13 +57,13 @@ export const CAMPOS: Campo[] = [
   },
   {
     key: "pais",
-    label: "¿Desde dónde te conectas?",
+    label: "País",
     type: "pais",
-    schema: z.enum(["DO", "US", "OTRO"], { message: "Elige una opción" }),
+    schema: z.enum(["DO", "US", "OTRO"], { message: "Elige tu país" }),
   },
   {
     key: "telefono",
-    label: "WhatsApp",
+    label: "Número de teléfono",
     ayuda: "Por aquí te llegará la confirmación de tu cita.",
     placeholder: "+1 809 000 0000",
     type: "tel",
@@ -85,10 +83,10 @@ export const CAMPOS: Campo[] = [
   },
 ];
 
-export const PAISES: { id: Pais; label: string; hint: string }[] = [
-  { id: "DO", label: "República Dominicana", hint: "Pagas en RD$" },
-  { id: "US", label: "Estados Unidos", hint: "Pagas en US$" },
-  { id: "OTRO", label: "Otro país", hint: "Pagas en US$" },
+export const PAISES: { id: Pais; label: string }[] = [
+  { id: "DO", label: "República Dominicana" },
+  { id: "US", label: "Estados Unidos" },
+  { id: "OTRO", label: "Otro país" },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -97,31 +95,18 @@ export const PAISES: { id: Pais; label: string; hint: string }[] = [
 
 export type Horario = { id: string; h: number; m: number };
 
-export const HORARIOS: { grupo: string; horas: Horario[] }[] = [
-  {
-    grupo: "Mañana",
-    horas: [
-      { id: "08:00", h: 8, m: 0 },
-      { id: "09:30", h: 9, m: 30 },
-      { id: "11:00", h: 11, m: 0 },
-    ],
-  },
-  {
-    grupo: "Tarde",
-    horas: [
-      { id: "14:00", h: 14, m: 0 },
-      { id: "15:30", h: 15, m: 30 },
-      { id: "17:00", h: 17, m: 0 },
-    ],
-  },
-  {
-    grupo: "Noche",
-    horas: [{ id: "18:30", h: 18, m: 30 }],
-  },
+/** En orden del día. */
+export const HORARIOS: Horario[] = [
+  { id: "08:00", h: 8, m: 0 },
+  { id: "09:30", h: 9, m: 30 },
+  { id: "11:00", h: 11, m: 0 },
+  { id: "14:00", h: 14, m: 0 },
+  { id: "15:30", h: 15, m: 30 },
+  { id: "17:00", h: 17, m: 0 },
+  { id: "18:30", h: 18, m: 30 },
 ];
 
-const ALL_HORAS = HORARIOS.flatMap((g) => g.horas);
-export const getHorario = (id: string | null) => ALL_HORAS.find((h) => h.id === id);
+export const getHorario = (id: string | null) => HORARIOS.find((h) => h.id === id);
 
 /** Hora de RD (UTC-4 todo el año) como instante real. */
 const toInstant = (fecha: Date, hr: Horario) =>
@@ -176,31 +161,17 @@ export const diaDisponible = (d: Date, hoy: Date) => {
 
 export const monedaPorPais = (p: Pais | "") => (p === "DO" || p === "" ? "DOP" : "USD") as Moneda;
 
-export const METODOS: {
-  id: MetodoPago;
-  moneda: Moneda;
-  titulo: string;
-  detalle: string;
-  etiqueta?: string;
-}[] = [
+/** Los dos planes de pago que se muestran en el resumen. */
+export const PLANES: { moneda: Moneda; titulo: string; detalle: string }[] = [
   {
-    id: "tarjeta_dop",
     moneda: "DOP",
-    titulo: "Tarjeta de crédito o débito",
-    detalle: "Link de pago seguro en pesos dominicanos.",
-    etiqueta: "Recomendado",
+    titulo: "Plan en pesos",
+    detalle: "Pago con tarjeta de crédito o débito en RD$.",
   },
   {
-    id: "transferencia",
-    moneda: "DOP",
-    titulo: "Transferencia bancaria",
-    detalle: "Te enviamos los datos de la cuenta por WhatsApp.",
-  },
-  {
-    id: "paypal",
     moneda: "USD",
-    titulo: "PayPal o tarjeta",
-    detalle: "Pago seguro en dólares, desde cualquier país.",
+    titulo: "Plan en dólares",
+    detalle: "PayPal o tarjeta en US$, desde cualquier país.",
   },
 ];
 
@@ -219,18 +190,17 @@ export type Reserva = {
   servicio: Slug | null;
   hora: string | null;
   moneda: Moneda;
-  pago: MetodoPago | null;
 };
 
 export const mensajeWhatsApp = (r: Reserva) => {
   const svc = getServicio(r.servicio);
   const hr = getHorario(r.hora);
   if (!svc || !hr || !r.fecha) return "";
-  const metodo = METODOS.find((m) => m.id === r.pago);
+  const plan = PLANES.find((p) => p.moneda === r.moneda);
   return [
     `Hola Wendy, quiero agendar mi ${svc.title} (${svc.subtitle}).`,
     `📅 ${fmtFecha(r.fecha, { year: "numeric" })} a las ${fmtHora(hr, r.fecha)} (hora de RD)`,
-    `💳 Pago: ${metodo?.titulo ?? "por definir"} · ${fmtPrecio(svc.precio[r.moneda], r.moneda)}`,
+    `💳 ${plan?.titulo}: ${fmtPrecio(svc.precio[r.moneda], r.moneda)}`,
     `👤 ${r.datos.nombre} ${r.datos.apellido} · ${r.datos.telefono} · ${r.datos.email}`,
   ].join("\n");
 };

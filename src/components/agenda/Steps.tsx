@@ -2,24 +2,22 @@ import { useMemo, useState } from "react";
 import {
   ArrowRight,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
   CreditCard,
-  Landmark,
-  Moon,
-  Sun,
-  Sunrise,
   Video,
 } from "lucide-react";
 import { services } from "@/lib/services";
+import { waLink } from "@/lib/site";
 import {
   CAMPOS,
   DIAS_CORTOS,
   HORARIOS,
   MESES,
-  METODOS,
   PAISES,
+  PLANES,
   diaDisponible,
   fmtFecha,
   fmtHora,
@@ -27,6 +25,7 @@ import {
   getHorario,
   getServicio,
   horaNY,
+  mensajeWhatsApp,
 } from "@/lib/booking";
 import type { Booking } from "./useBooking";
 
@@ -71,30 +70,27 @@ export function BackButton({ onClick }: { onClick: () => void }) {
 /* Inicio: botón llamativo                                             */
 /* ------------------------------------------------------------------ */
 
-export function StartCTA({ onStart }: { onStart: () => void }) {
+export function StartCTA({ onStart, leaving = false }: { onStart: () => void; leaving?: boolean }) {
   return (
-    <div className="reveal mx-auto max-w-2xl text-center">
+    <div className={cx("mx-auto max-w-2xl text-center", leaving ? "flow-out" : "flow-in")}>
       <p className="text-xs uppercase tracking-[0.25em] text-primary">Agenda</p>
       <h1 className="mt-4 font-serif text-4xl leading-tight md:text-6xl">
         Tu proceso empieza con <span className="italic text-primary">un paso</span>
       </h1>
       <p className="mx-auto mt-6 max-w-lg text-base leading-relaxed text-muted-foreground">
-        Reserva tu sesión online en menos de dos minutos: tus datos, el día, el servicio y la hora.
+        Reserva tu sesión online en menos de dos minutos: tus datos, el servicio, el día y la hora.
         Al final verás el costo y eliges cómo pagar.
       </p>
 
       <div className="relative mt-12 inline-block">
         <span
           aria-hidden
-          className="absolute inset-0 -z-10 animate-ping rounded-full bg-primary/25 [animation-duration:2.4s]"
-        />
-        <span
-          aria-hidden
-          className="absolute -inset-3 -z-10 rounded-full bg-gradient-to-r from-primary/30 via-accent/30 to-primary/30 blur-xl"
+          className="absolute -inset-3 -z-10 rounded-full bg-gradient-to-r from-primary/20 via-accent/20 to-primary/20 blur-xl"
         />
         <button
           type="button"
           onClick={onStart}
+          disabled={leaving}
           className="group inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-primary to-accent px-9 py-5 text-base text-primary-foreground shadow-lg transition-all hover:-translate-y-1 hover:shadow-xl md:px-12 md:py-6 md:text-lg"
         >
           Agenda tu acompañamiento ahora
@@ -174,33 +170,43 @@ export function DatosForm({ b, onNext }: { b: Booking; onNext: () => void }) {
         {field(CAMPOS.findIndex((c) => c.key === "apellido"))}
       </div>
 
-      <fieldset>
-        <legend className="text-xs uppercase tracking-widest text-muted-foreground">
+      <div>
+        <label
+          htmlFor="agenda-pais"
+          className="text-xs uppercase tracking-widest text-muted-foreground"
+        >
           {CAMPOS[iPais].label}
-        </legend>
-        <div className="mt-1.5 grid gap-2 sm:grid-cols-3">
-          {PAISES.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => b.setDato("pais", p.id)}
-              aria-pressed={b.datos.pais === p.id}
-              className={cx(
-                "rounded-2xl border px-4 py-3 text-left transition-all hover:border-primary/60",
-                b.datos.pais === p.id
-                  ? "border-primary bg-secondary/70"
-                  : "border-border bg-background",
-              )}
-            >
-              <span className="block text-sm text-foreground">{p.label}</span>
-              <span className="block text-[0.65rem] uppercase tracking-widest text-muted-foreground">
-                {p.hint}
-              </span>
-            </button>
-          ))}
+        </label>
+        <div className="relative">
+          <select
+            id="agenda-pais"
+            value={b.datos.pais}
+            onChange={(e) => b.setDato("pais", e.target.value)}
+            aria-invalid={!!errorPais}
+            className={cx(
+              inputCls,
+              "cursor-pointer appearance-none pr-12",
+              errorPais ? "border-destructive" : "border-border",
+              !b.datos.pais && "text-muted-foreground",
+            )}
+          >
+            <option value="" disabled>
+              Selecciona tu país
+            </option>
+            {PAISES.map((p) => (
+              <option key={p.id} value={p.id} className="text-foreground">
+                {p.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            size={18}
+            aria-hidden
+            className="pointer-events-none absolute right-5 top-1/2 mt-0.5 -translate-y-1/2 text-muted-foreground"
+          />
         </div>
         {errorPais && <p className="mt-1.5 px-2 text-xs text-destructive">{errorPais}</p>}
-      </fieldset>
+      </div>
 
       {field(CAMPOS.findIndex((c) => c.key === "telefono"))}
       {field(CAMPOS.findIndex((c) => c.key === "email"))}
@@ -390,63 +396,50 @@ export function ServicePicker({ b }: { b: Booking }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Hora                                                                */
+/* Horas (debajo del calendario, en orden)                             */
 /* ------------------------------------------------------------------ */
 
-const ICONOS = { Mañana: Sunrise, Tarde: Sun, Noche: Moon } as const;
-
 export function TimePicker({ b }: { b: Booking }) {
-  const fecha = b.fecha ?? new Date();
+  if (!b.fecha) return null;
+  const fecha = b.fecha;
   const mostrarNY = b.datos.pais === "US";
   return (
-    <div>
-      <p className="text-sm text-muted-foreground">
-        Horario de República Dominicana
-        {mostrarNY && " · debajo verás la hora de Nueva York"}
+    <div className="panel-in mt-8 border-t border-border pt-8">
+      <p className="text-xs uppercase tracking-[0.2em] text-primary">
+        Horas disponibles · <span className="normal-case tracking-normal">{fmtFecha(fecha)}</span>
       </p>
-      <div className="mt-5 space-y-6">
-        {HORARIOS.map((g) => {
-          const Icon = ICONOS[g.grupo as keyof typeof ICONOS];
+      <p className="mt-1 text-xs text-muted-foreground">
+        Hora de República Dominicana{mostrarNY && " (debajo, la de Nueva York)"}
+      </p>
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {HORARIOS.map((h) => {
+          const selected = b.hora === h.id;
+          const ny = mostrarNY ? horaNY(h, fecha) : null;
           return (
-            <div key={g.grupo}>
-              <p className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-primary">
-                <Icon size={14} /> {g.grupo}
-              </p>
-              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {g.horas.map((h) => {
-                  const selected = b.hora === h.id;
-                  const ny = mostrarNY ? horaNY(h, fecha) : null;
-                  return (
-                    <button
-                      key={h.id}
-                      type="button"
-                      onClick={() => {
-                        b.setHora(h.id);
-                      }}
-                      aria-pressed={selected}
-                      className={cx(
-                        "rounded-2xl border px-4 py-3 text-center transition-all hover:-translate-y-0.5",
-                        selected
-                          ? "border-primary bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-md"
-                          : "border-border bg-background hover:border-primary/60",
-                      )}
-                    >
-                      <span className="block text-base">{fmtHora(h, fecha)}</span>
-                      {ny && (
-                        <span
-                          className={cx(
-                            "block text-[0.7rem]",
-                            selected ? "text-primary-foreground/80" : "text-muted-foreground",
-                          )}
-                        >
-                          {ny} NY
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <button
+              key={h.id}
+              type="button"
+              onClick={() => b.setHora(h.id)}
+              aria-pressed={selected}
+              className={cx(
+                "rounded-2xl border px-3 py-3 text-center transition-all hover:-translate-y-0.5",
+                selected
+                  ? "border-primary bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-md"
+                  : "border-border bg-background hover:border-primary/60",
+              )}
+            >
+              <span className="block text-base">{fmtHora(h, fecha)}</span>
+              {ny && (
+                <span
+                  className={cx(
+                    "block text-[0.7rem]",
+                    selected ? "text-primary-foreground/80" : "text-muted-foreground",
+                  )}
+                >
+                  {ny} NY
+                </span>
+              )}
+            </button>
           );
         })}
       </div>
@@ -455,32 +448,27 @@ export function TimePicker({ b }: { b: Booking }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Resumen + pago                                                      */
+/* Resumen + plan de pago                                              */
 /* ------------------------------------------------------------------ */
 
-export function Summary({
-  b,
-  onEdit,
-}: {
-  b: Booking;
-  onEdit?: (s: "datos" | "fecha" | "servicio" | "hora") => void;
-}) {
+type Editable = "datos" | "servicio" | "fecha";
+
+export function Summary({ b, onEdit }: { b: Booking; onEdit?: (s: Editable) => void }) {
   const svc = getServicio(b.servicio);
   const hr = getHorario(b.hora);
-  const metodos = METODOS.filter((m) => m.moneda === b.moneda);
 
-  const filas: { k: "datos" | "fecha" | "servicio" | "hora"; label: string; value: string }[] = [
+  const filas: { k: Editable; label: string; value: string }[] = [
     { k: "datos", label: "A nombre de", value: `${b.datos.nombre} ${b.datos.apellido}` },
-    { k: "fecha", label: "Día", value: b.fecha ? fmtFecha(b.fecha) : "—" },
-    { k: "hora", label: "Hora (RD)", value: hr && b.fecha ? fmtHora(hr, b.fecha) : "—" },
     { k: "servicio", label: "Servicio", value: svc ? `${svc.title} · ${svc.duracion}` : "—" },
+    { k: "fecha", label: "Día", value: b.fecha ? fmtFecha(b.fecha) : "—" },
+    { k: "fecha", label: "Hora (RD)", value: hr && b.fecha ? fmtHora(hr, b.fecha) : "—" },
   ];
 
   return (
     <div className="space-y-8">
       <dl className="divide-y divide-border rounded-2xl border border-border bg-background">
         {filas.map((f) => (
-          <div key={f.k} className="flex items-center justify-between gap-4 px-5 py-3.5">
+          <div key={f.label} className="flex items-center justify-between gap-4 px-5 py-3.5">
             <dt className="text-xs uppercase tracking-widest text-muted-foreground">{f.label}</dt>
             <dd className="flex items-center gap-3 text-right text-sm">
               <span className="first-letter:uppercase">{f.value}</span>
@@ -499,92 +487,58 @@ export function Summary({
       </dl>
 
       <div>
-        <div className="flex items-center justify-between">
-          <p className="text-xs uppercase tracking-[0.2em] text-primary">Moneda</p>
-          <div className="inline-flex rounded-full border border-border bg-background p-1 text-sm">
-            {(["DOP", "USD"] as const).map((mo) => (
-              <button
-                key={mo}
-                type="button"
-                onClick={() => b.setMoneda(mo)}
-                aria-pressed={b.moneda === mo}
-                className={cx(
-                  "rounded-full px-4 py-1.5 transition-colors",
-                  b.moneda === mo
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {mo === "DOP" ? "RD$ Pesos" : "US$ Dólares"}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <p className="mt-6 text-xs uppercase tracking-[0.2em] text-primary">¿Cómo quieres pagar?</p>
-        <div className="mt-3 grid gap-3">
-          {metodos.map((mt) => {
-            const selected = b.pago === mt.id;
-            const Icon = mt.id === "transferencia" ? Landmark : CreditCard;
+        <p className="text-xs uppercase tracking-[0.2em] text-primary">Elige tu plan de pago</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {PLANES.map((pl) => {
+            const selected = b.moneda === pl.moneda;
             return (
               <button
-                key={mt.id}
+                key={pl.moneda}
                 type="button"
-                onClick={() => b.setPago(mt.id)}
+                onClick={() => b.setMoneda(pl.moneda)}
                 aria-pressed={selected}
                 className={cx(
-                  "flex items-center gap-4 rounded-2xl border px-5 py-4 text-left transition-all",
+                  "relative rounded-2xl border p-5 text-left transition-all hover:-translate-y-0.5",
                   selected
-                    ? "border-primary bg-secondary/70"
+                    ? "border-primary bg-secondary/70 shadow-sm"
                     : "border-border bg-background hover:border-primary/60",
                 )}
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
-                  <Icon size={18} />
-                </span>
-                <span className="flex-1">
-                  <span className="flex flex-wrap items-center gap-2 text-foreground">
-                    {mt.titulo}
-                    {mt.etiqueta && (
-                      <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[0.65rem] uppercase tracking-widest text-accent">
-                        {mt.etiqueta}
-                      </span>
-                    )}
-                  </span>
-                  <span className="mt-0.5 block text-sm text-muted-foreground">{mt.detalle}</span>
-                </span>
                 <span
                   className={cx(
-                    "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
+                    "absolute right-4 top-4 flex h-5 w-5 items-center justify-center rounded-full border",
                     selected ? "border-primary" : "border-border",
                   )}
                 >
                   {selected && <span className="h-2.5 w-2.5 rounded-full bg-primary" />}
                 </span>
+                <span className="block text-xs uppercase tracking-widest text-muted-foreground">
+                  {pl.titulo}
+                </span>
+                <span className="mt-2 block font-serif text-3xl text-foreground">
+                  {svc ? fmtPrecio(svc.precio[pl.moneda], pl.moneda) : "—"}
+                </span>
+                <span className="mt-2 block text-sm text-muted-foreground">{pl.detalle}</span>
               </button>
             );
           })}
         </div>
-      </div>
-
-      <div className="rounded-2xl bg-secondary/60 p-5">
-        <div className="flex items-baseline justify-between">
-          <span className="text-sm text-muted-foreground">Costo estimado</span>
-          <span className="font-serif text-3xl text-foreground">
-            {svc ? fmtPrecio(svc.precio[b.moneda], b.moneda) : "—"}
-          </span>
-        </div>
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="mt-3 text-xs text-muted-foreground">
           Precio por sesión (precios de ejemplo en esta maqueta).
         </p>
       </div>
 
-      <PrimaryButton onClick={b.agendar} className="w-full py-4 text-base">
-        Agendar y pagar <ArrowRight size={18} />
-      </PrimaryButton>
-      <p className="-mt-5 text-center text-xs text-muted-foreground">
-        Se abrirá WhatsApp con tu reserva y recibirás el enlace de pago para confirmarla.
-      </p>
+      <div>
+        <PrimaryButton onClick={b.agendar} className="w-full py-4 text-base">
+          Agendar y pagar {svc && fmtPrecio(svc.precio[b.moneda], b.moneda)}{" "}
+          <ArrowRight size={18} />
+        </PrimaryButton>
+        <p className="mt-3 text-center text-xs text-muted-foreground">
+          {b.enlacePago
+            ? "Te llevaremos al enlace de pago seguro del plan que elegiste."
+            : "Se abrirá WhatsApp con tu reserva y recibirás el enlace de pago."}
+        </p>
+      </div>
     </div>
   );
 }
@@ -597,7 +551,7 @@ export function Done({ b }: { b: Booking }) {
   const svc = getServicio(b.servicio);
   const hr = getHorario(b.hora);
   return (
-    <div className="panel-in mx-auto max-w-xl text-center">
+    <div className="flow-in mx-auto max-w-xl text-center">
       <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-md">
         <Check size={28} />
       </div>
@@ -610,9 +564,27 @@ export function Done({ b }: { b: Booking }) {
         <strong className="text-foreground">{hr && b.fecha && fmtHora(hr, b.fecha)}</strong> está
         lista.
       </p>
-      <p className="mt-4 text-sm text-muted-foreground">
-        Se abrió WhatsApp con tu reserva. Wendy te enviará el enlace de pago para confirmar tu cita.
-      </p>
+      {b.enlacePago ? (
+        <>
+          <p className="mt-4 text-sm text-muted-foreground">
+            Completa tu pago en la pestaña que se abrió. Luego envíale tu reserva a Wendy para
+            confirmarla.
+          </p>
+          <a
+            href={waLink(mensajeWhatsApp(b.reserva))}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm text-primary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+          >
+            Enviar mi reserva por WhatsApp <ArrowRight size={16} />
+          </a>
+        </>
+      ) : (
+        <p className="mt-4 text-sm text-muted-foreground">
+          Se abrió WhatsApp con tu reserva. Wendy te enviará el enlace de pago para confirmar tu
+          cita.
+        </p>
+      )}
     </div>
   );
 }

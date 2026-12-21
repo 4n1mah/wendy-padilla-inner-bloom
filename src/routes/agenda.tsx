@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { z } from "zod";
 import { useReveal } from "@/components/site/Reveal";
 import { useBooking } from "@/components/agenda/useBooking";
@@ -34,12 +35,22 @@ function AgendaPage() {
   useReveal();
   const { servicio } = Route.useSearch();
   const b = useBooking(servicio);
+  const [leaving, setLeaving] = useState(false);
+
+  // Transición suave: el inicio se desvanece y luego aparece el formulario.
+  const start = () => {
+    setLeaving(true);
+    setTimeout(() => {
+      setLeaving(false);
+      b.go("datos");
+    }, 280);
+  };
 
   return (
     <section className="py-16 md:py-24">
       <div className="mx-auto max-w-5xl px-6">
         {b.step === "inicio" ? (
-          <StartCTA onStart={() => b.go("datos")} />
+          <StartCTA onStart={start} leaving={leaving} />
         ) : (
           <div id="agenda-flow">
             <BookingFlow b={b} />

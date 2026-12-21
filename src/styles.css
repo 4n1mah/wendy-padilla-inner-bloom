@@ -167,10 +167,32 @@
   animation: panel-in 450ms ease-out both;
 }
 
+/* Agenda: entrada y salida suaves entre el inicio y el formulario */
+@keyframes flow-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.99);
+  }
+}
+@keyframes flow-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.flow-in {
+  animation: flow-in 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.flow-out {
+  animation: flow-out 280ms ease-in both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
   ::view-transition-new(root),
-  .panel-in {
+  .panel-in,
+  .flow-in,
+  .flow-out {
     animation: none;
   }
   .reveal {

@@ -1,12 +1,11 @@
 import { useState } from "react";
 import {
   CAMPOS,
-  METODOS,
   STEPS,
+  getServicio,
   monedaPorPais,
   mensajeWhatsApp,
   type Datos,
-  type MetodoPago,
   type Moneda,
   type Slug,
   type Step,
@@ -22,18 +21,13 @@ export function useBooking(initialServicio?: Slug) {
     telefono: "",
     email: "",
   });
-  const [fecha, setFecha] = useState<Date | null>(null);
   const [servicio, setServicio] = useState<Slug | null>(initialServicio ?? null);
+  const [fecha, setFecha] = useState<Date | null>(null);
   const [hora, setHora] = useState<string | null>(null);
   const [monedaManual, setMonedaManual] = useState<Moneda | null>(null);
-  const [pagoManual, setPagoManual] = useState<MetodoPago | null>(null);
 
+  // El plan se preselecciona según el país; la persona puede elegir el otro.
   const moneda = monedaManual ?? monedaPorPais(datos.pais);
-  // Si el método elegido no corresponde a la moneda, se toma el primero de esa moneda.
-  const pago =
-    pagoManual && METODOS.find((m) => m.id === pagoManual)?.moneda === moneda
-      ? pagoManual
-      : METODOS.find((m) => m.moneda === moneda)!.id;
 
   const stepIndex = STEPS.findIndex((s) => s.id === step);
 
@@ -43,12 +37,10 @@ export function useBooking(initialServicio?: Slug) {
     return r.success ? null : (r.error.issues[0]?.message ?? "Revisa este dato");
   };
 
-  /** Pasos a los que se puede saltar (ya completados o el siguiente). */
   const completos = {
     datos: CAMPOS.every((_, i) => errorCampo(i) === null),
-    fecha: !!fecha,
     servicio: !!servicio,
-    hora: !!hora,
+    fecha: !!fecha && !!hora,
   };
 
   const go = (s: Step) => setStep(s);
@@ -63,12 +55,14 @@ export function useBooking(initialServicio?: Slug) {
     go(i <= 0 ? "inicio" : STEPS[i - 1].id);
   };
 
-  const reserva = { datos, fecha, servicio, hora, moneda, pago };
+  const reserva = { datos, fecha, servicio, hora, moneda };
+  const enlacePago = getServicio(servicio)?.enlacePago[moneda] ?? "";
 
+  /** Abre el enlace de pago del plan elegido o, si aún no existe, WhatsApp con la reserva. */
   const agendar = () => {
-    const msg = mensajeWhatsApp(reserva);
+    const destino = enlacePago || waLink(mensajeWhatsApp(reserva));
+    window.open(destino, "_blank", "noreferrer");
     go("listo");
-    if (msg) setTimeout(() => window.open(waLink(msg), "_blank", "noreferrer"), 500);
   };
 
   return {
@@ -80,18 +74,20 @@ export function useBooking(initialServicio?: Slug) {
     errorCampo,
     datos,
     setDato: (k: keyof Datos, v: string) => setDatos((d) => ({ ...d, [k]: v })),
-    fecha,
-    setFecha,
     servicio,
     setServicio,
+    fecha,
+    setFecha: (d: Date) => {
+      setFecha(d);
+      setHora(null);
+    },
     hora,
     setHora,
     moneda,
     setMoneda: setMonedaManual,
-    pago,
-    setPago: setPagoManual,
     completos,
     reserva,
+    enlacePago,
     agendar,
   };
 }
