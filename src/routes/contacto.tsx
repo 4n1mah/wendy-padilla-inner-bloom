@@ -1,10 +1,15 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Instagram, MessageCircle } from "lucide-react";
-import { z } from "zod";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  CalendarHeart,
+  Instagram,
+  MessageCircle,
+} from "lucide-react";
 import { useReveal } from "@/components/site/Reveal";
-import { PageHeader } from "@/components/site/SiteChrome";
-import { WA_BASE, IG_URL, waLink } from "@/lib/site";
+import { WendyPhoto } from "@/components/site/WendyPhoto";
+import { IG_HANDLE, IG_URL, WA_BASE, waLink } from "@/lib/site";
 
 export const Route = createFileRoute("/contacto")({
   head: () => ({
@@ -13,152 +18,199 @@ export const Route = createFileRoute("/contacto")({
       {
         name: "description",
         content:
-          "Escríbeme por WhatsApp, Instagram o el formulario de contacto. Wendy Padilla, psicóloga y facilitadora.",
+          "Escríbeme por WhatsApp o Instagram. Wendy Padilla, psicóloga, autora y facilitadora.",
       },
       { property: "og:title", content: "Contacto — Wendy Padilla" },
       {
         property: "og:description",
-        content: "WhatsApp, Instagram o formulario de contacto.",
+        content: "Escríbeme por WhatsApp o Instagram.",
       },
     ],
   }),
   component: Contacto,
 });
 
-const contactSchema = z.object({
-  nombre: z.string().trim().min(2, "Nombre demasiado corto").max(100),
-  email: z.string().trim().email("Email inválido").max(255),
-  mensaje: z.string().trim().min(5, "Cuéntame un poco más").max(1000),
-});
+/* Temas rápidos: cada uno abre WhatsApp con el mensaje ya escrito. */
+const TEMAS = [
+  {
+    label: "Quiero una mentoría",
+    msg: "Hola Wendy, me gustaría saber más sobre tus mentorías.",
+  },
+  {
+    label: "Sobre tu libro",
+    msg: "Hola Wendy, tengo una pregunta sobre tu libro «Cuando me amé de verdad».",
+  },
+  {
+    label: "Talleres",
+    msg: "Hola Wendy, me interesa información sobre tus talleres.",
+  },
+  {
+    label: "Otra consulta",
+    msg: "Hola Wendy, quisiera hacerte una consulta.",
+  },
+] as const;
 
 function Contacto() {
   useReveal();
-  const [form, setForm] = useState({ nombre: "", email: "", mensaje: "" });
-  const [error, setError] = useState<string | null>(null);
-
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const parsed = contactSchema.safeParse(form);
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Revisa el formulario");
-      return;
-    }
-    setError(null);
-    const msg = `Hola Wendy, soy ${parsed.data.nombre} (${parsed.data.email}). ${parsed.data.mensaje}`;
-    window.open(waLink(msg), "_blank", "noreferrer");
-  };
 
   return (
-    <section className="py-16 md:py-24">
-      <div className="mx-auto max-w-4xl px-6">
-        <PageHeader
-          eyebrow="Contacto"
-          title={
-            <>
-              Empecemos el <span className="italic">camino</span>
-            </>
-          }
-          intro="Escríbeme por WhatsApp o Instagram. Con gusto te acompaño a encontrar el proceso que hoy necesitas."
-        />
+    <>
+      <section className="pt-8 md:pt-16">
+        <div className="mx-auto grid max-w-6xl gap-14 px-6 pb-20 md:grid-cols-[1.1fr_0.9fr] md:items-center md:pb-28">
+          {/* Texto y WhatsApp */}
+          <div className="reveal">
+            <p className="mb-6 flex items-center gap-3 text-xs uppercase tracking-[0.25em] text-primary">
+              <span className="h-px w-8 bg-primary" />
+              Contacto
+            </p>
+            <h1 className="font-serif text-5xl leading-[1.05] tracking-tight md:text-6xl">
+              Empecemos el <span className="italic text-primary">camino</span>
+            </h1>
+            <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground">
+              Escríbeme por WhatsApp o Instagram. Con gusto te acompaño a encontrar el proceso que
+              hoy necesitas.
+            </p>
 
-        <div className="reveal mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row">
-          <a
-            href={WA_BASE}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-3 rounded-full bg-primary px-7 py-3.5 text-sm text-primary-foreground transition-opacity hover:opacity-90"
-          >
-            <MessageCircle size={18} /> 809-487-1559
-          </a>
-          <a
-            href={IG_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-3 rounded-full border border-border px-7 py-3.5 text-sm text-foreground transition-colors hover:bg-secondary"
-          >
-            <Instagram size={18} /> @soywendypadilla
-          </a>
-        </div>
+            {/* Tarjeta de WhatsApp */}
+            <div className="mt-10 max-w-lg rounded-3xl border border-border bg-card p-7 shadow-[0_24px_50px_-32px] shadow-primary/40 md:p-8">
+              <div className="flex items-center gap-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <MessageCircle size={22} />
+                </span>
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-muted-foreground">
+                    WhatsApp
+                  </p>
+                  <p className="font-serif text-2xl leading-tight">809-487-1559</p>
+                </div>
+              </div>
 
-        <form
-          onSubmit={onSubmit}
-          className="reveal mx-auto mt-14 max-w-2xl rounded-3xl border border-border bg-card p-8 md:p-10"
-        >
-          <h2 className="font-serif text-2xl">Envíame un mensaje</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Al enviar se abrirá WhatsApp con tu mensaje listo.
-          </p>
-          <div className="mt-6 space-y-4">
-            <Field
-              label="Nombre"
-              value={form.nombre}
-              onChange={(v) => setForm({ ...form, nombre: v })}
-              maxLength={100}
-            />
-            <Field
-              label="Email"
-              type="email"
-              value={form.email}
-              onChange={(v) => setForm({ ...form, email: v })}
-              maxLength={255}
-            />
-            <div>
-              <label className="text-xs uppercase tracking-widest text-muted-foreground">
-                Mensaje
-              </label>
-              <textarea
-                value={form.mensaje}
-                onChange={(e) => setForm({ ...form, mensaje: e.target.value })}
-                rows={4}
-                maxLength={1000}
-                className="mt-1.5 w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm outline-none transition-colors focus:border-primary"
-              />
+              <p className="mt-6 text-sm text-muted-foreground">
+                Elige un tema y se abrirá WhatsApp con tu mensaje listo:
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {TEMAS.map((t) => (
+                  <a
+                    key={t.label}
+                    href={waLink(t.msg)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded-full border border-border bg-background px-4 py-2 text-sm text-foreground/85 transition-colors hover:border-primary/50 hover:bg-secondary hover:text-primary"
+                  >
+                    {t.label}
+                  </a>
+                ))}
+              </div>
+
+              <a
+                href={WA_BASE}
+                target="_blank"
+                rel="noreferrer"
+                className="group mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm text-primary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+              >
+                <MessageCircle size={16} /> Escríbeme por WhatsApp
+                <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+              </a>
             </div>
-          </div>
-          {error && (
-            <p className="mt-4 text-sm text-destructive">{error}</p>
-          )}
-          <button
-            type="submit"
-            className="mt-6 w-full rounded-full bg-primary px-7 py-3.5 text-sm text-primary-foreground transition-opacity hover:opacity-90"
-          >
-            Enviar
-          </button>
-        </form>
 
-        <p className="mt-12 text-center font-serif italic text-muted-foreground">
-          Wendy Padilla | Kaizen — Siempre se puede ser y estar mejor.
-        </p>
-      </div>
-    </section>
+            {/* Instagram */}
+            <a
+              href={IG_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="group mt-4 flex max-w-lg items-center gap-4 rounded-3xl border border-border px-7 py-5 transition-colors hover:border-primary/40 hover:bg-secondary/60 md:px-8"
+            >
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent/20 text-primary">
+                <Instagram size={22} />
+              </span>
+              <span className="flex-1">
+                <span className="block text-xs uppercase tracking-widest text-muted-foreground">
+                  Instagram
+                </span>
+                <span className="block font-serif text-xl leading-tight">@{IG_HANDLE}</span>
+              </span>
+              <ArrowUpRight
+                size={18}
+                className="text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+              />
+            </a>
+          </div>
+
+          {/* Foto */}
+          <div className="reveal">
+            <WendyPhoto alt="Wendy Padilla, psicóloga, autora y facilitadora" />
+          </div>
+        </div>
+      </section>
+
+      {/* Atajos */}
+      <section className="border-t border-border/60 bg-secondary/40 py-20 md:py-24">
+        <div className="mx-auto max-w-4xl px-6">
+          <div className="reveal text-center">
+            <p className="text-xs uppercase tracking-[0.25em] text-primary">
+              ¿Ya sabes lo que buscas?
+            </p>
+            <h2 className="mt-4 font-serif text-3xl leading-tight md:text-4xl">
+              Da el siguiente <span className="italic text-primary">paso</span>
+            </h2>
+          </div>
+
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            <Atajo
+              to="/agenda"
+              icon={<CalendarHeart size={22} />}
+              titulo="Agenda tu mentoría"
+              texto="Elige el día y la hora que mejor te funcionen."
+              cta="Ir a la agenda"
+            />
+            <Atajo
+              to="/libro"
+              icon={<BookOpen size={22} />}
+              titulo="Cuando me amé de verdad"
+              texto="Mi libro, en ebook, Kindle o tapa blanda."
+              cta="Adquiere mi libro"
+            />
+          </div>
+
+          <p className="reveal mt-14 text-center font-serif text-xl italic text-foreground/80">
+            Siempre se puede ser y estar mejor.
+            <span className="mt-2 block font-sans text-[0.65rem] not-italic uppercase tracking-[0.28em] text-muted-foreground">
+              Wendy Padilla · Kaizen
+            </span>
+          </p>
+        </div>
+      </section>
+    </>
   );
 }
 
-function Field({
-  label,
-  value,
-  onChange,
-  type = "text",
-  maxLength,
+function Atajo({
+  to,
+  icon,
+  titulo,
+  texto,
+  cta,
 }: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  type?: string;
-  maxLength?: number;
+  to: "/agenda" | "/libro";
+  icon: React.ReactNode;
+  titulo: string;
+  texto: string;
+  cta: string;
 }) {
   return (
-    <div>
-      <label className="text-xs uppercase tracking-widest text-muted-foreground">
-        {label}
-      </label>
-      <input
-        type={type}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        maxLength={maxLength}
-        className="mt-1.5 w-full rounded-full border border-border bg-background px-5 py-3 text-sm outline-none transition-colors focus:border-primary"
-      />
-    </div>
+    <Link
+      to={to}
+      className="reveal group flex flex-col rounded-3xl border border-border bg-card p-8 transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg"
+    >
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+        {icon}
+      </span>
+      <h3 className="mt-6 font-serif text-2xl md:text-3xl">{titulo}</h3>
+      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{texto}</p>
+      <span className="mt-6 inline-flex items-center gap-2 text-sm text-primary">
+        {cta}
+        <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+      </span>
+    </Link>
   );
 }
