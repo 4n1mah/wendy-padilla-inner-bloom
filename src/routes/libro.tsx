@@ -9,8 +9,7 @@ import {
   Instagram,
   ShoppingCart,
 } from "lucide-react";
-import { useRef, useState } from "react";
-import { z } from "zod";
+import { useEffect, useRef, useState } from "react";
 import bookImg from "@/assets/wendy-book.jpg";
 import { useReveal } from "@/components/site/Reveal";
 import {
@@ -22,13 +21,7 @@ import {
   waLink,
 } from "@/lib/site";
 
-const searchSchema = z.object({
-  // Temporal: estilo de la baraja de formatos, para comparar opciones.
-  baraja: z.enum(["abanico", "coverflow", "plano"]).optional().catch(undefined),
-});
-
 export const Route = createFileRoute("/libro")({
-  validateSearch: (s) => searchSchema.parse(s),
   head: () => ({
     meta: [
       { title: "Cuando me amé de verdad | Libro de Wendy Padilla" },
@@ -351,14 +344,12 @@ function FormatoCard({ f, className = "" }: { f: Formato; className?: string }) 
 /* Baraja: la tarjeta elegida al frente, una a cada lado              */
 /* ------------------------------------------------------------------ */
 
-type EstiloBaraja = "abanico" | "coverflow" | "plano";
+type EstiloBaraja = "coverflow" | "plano";
 
 /** Posición de cada tarjeta según el estilo: rel = -1 (izquierda), 0 (frente), 1 (derecha). */
 function transformBaraja(estilo: EstiloBaraja, rel: number, dx: number) {
   if (rel === 0) return `translateX(${dx}px) rotate(${dx / 40}deg)`;
   const s = rel; // -1 o 1
-  if (estilo === "abanico")
-    return `translateX(${s * 58}%) translateY(4%) rotate(${s * 9}deg) scale(0.86)`;
   if (estilo === "coverflow") return `translateX(${s * 56}%) rotateY(${-s * 40}deg) scale(0.86)`;
   return `translateX(${s * 68}%) scale(0.84)`;
 }
@@ -462,7 +453,7 @@ function FormatosBaraja({ estilo }: { estilo: EstiloBaraja }) {
                 className="relative [grid-area:1/1]"
                 style={{
                   transform: transformBaraja(estilo, rel, dx),
-                  transformOrigin: estilo === "abanico" ? "50% 100%" : "50% 50%",
+                  transformOrigin: "50% 50%",
                   zIndex: frente ? 30 : 20,
                   transition:
                     frente && dx !== 0
@@ -529,9 +520,22 @@ function FormatosBaraja({ estilo }: { estilo: EstiloBaraja }) {
   );
 }
 
+/** true en pantallas de 768 px o más (el punto "md" de Tailwind). */
+function useEsPC() {
+  const [esPC, setEsPC] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const actualizar = () => setEsPC(mq.matches);
+    actualizar();
+    mq.addEventListener("change", actualizar);
+    return () => mq.removeEventListener("change", actualizar);
+  }, []);
+  return esPC;
+}
+
 function Formatos() {
-  // Temporal, para comparar opciones: ?baraja=abanico | coverflow | plano
-  const { baraja } = Route.useSearch();
+  // En PC la baraja va en 3D (coverflow); en celular, plana.
+  const estilo = useEsPC() ? "coverflow" : "plano";
   return (
     <section id="formatos" className="scroll-mt-24 overflow-x-clip bg-background py-16 md:py-24">
       <div className="mx-auto max-w-5xl px-4 md:px-6">
@@ -546,7 +550,7 @@ function Formatos() {
         </div>
 
         <div className="mt-10 md:mt-12">
-          <FormatosBaraja estilo={baraja ?? "abanico"} />
+          <FormatosBaraja estilo={estilo} />
         </div>
       </div>
     </section>
