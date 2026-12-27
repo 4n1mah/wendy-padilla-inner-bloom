@@ -1,8 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Instagram, ShoppingCart } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, ChevronDown, Instagram, ShoppingCart } from "lucide-react";
 import bookImg from "@/assets/wendy-book.jpg";
 import { useReveal } from "@/components/site/Reveal";
-import { IG_HANDLE, IG_URL, LIBRO_URL } from "@/lib/site";
+import {
+  IG_HANDLE,
+  IG_URL,
+  LIBRO_FISICO_URL,
+  LIBRO_HOTMART_URL,
+  LIBRO_KINDLE_URL,
+  waLink,
+} from "@/lib/site";
 
 export const Route = createFileRoute("/libro")({
   head: () => ({
@@ -11,7 +18,7 @@ export const Route = createFileRoute("/libro")({
       {
         name: "description",
         content:
-          "Una guía práctica y profunda para comenzar el camino del amor propio auténtico. Un libro de Wendy Padilla, disponible en Amazon.",
+          "Una guía práctica y profunda para comenzar el camino del amor propio auténtico. Un libro de Wendy Padilla en ebook (PDF), Kindle y tapa blanda.",
       },
       { property: "og:title", content: "Cuando me amé de verdad | Wendy Padilla" },
       {
@@ -27,6 +34,16 @@ export const Route = createFileRoute("/libro")({
    El título lleva la letra script de la portada (Great Vibes). */
 function LibroPage() {
   useReveal();
+  return (
+    <>
+      <Hero />
+      <Formatos />
+      <Preguntas />
+    </>
+  );
+}
+
+function Hero() {
   return (
     <section
       className="relative isolate overflow-hidden bg-background"
@@ -86,12 +103,14 @@ function LibroPage() {
           <div className="mt-10 flex flex-wrap items-center gap-4">
             {/* Marrón y dorado de la portada */}
             <a
-              href={LIBRO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 rounded-full bg-book px-7 py-3.5 text-sm font-medium text-book-cream shadow-[0_14px_26px_-14px] shadow-book/70 transition-all hover:-translate-y-0.5 hover:bg-book-deep"
+              href="#formatos"
+              className="group inline-flex items-center gap-3 rounded-full bg-book px-7 py-3.5 text-sm font-medium text-book-cream shadow-[0_14px_26px_-14px] shadow-book/70 transition-all hover:-translate-y-0.5 hover:bg-book-deep"
             >
-              <ShoppingCart size={16} className="text-book-gold" /> Comprar en Amazon
+              <ShoppingCart size={16} className="text-book-gold" /> Adquiere mi libro
+              <ArrowDown
+                size={14}
+                className="text-book-gold transition-transform group-hover:translate-y-0.5"
+              />
             </a>
             {/* Instagram, en versión suave */}
             <a
@@ -108,10 +127,8 @@ function LibroPage() {
         {/* Portada */}
         <div className="reveal order-1 md:order-2">
           <a
-            href={LIBRO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Ver el libro en Amazon"
+            href="#formatos"
+            aria-label="Ver los formatos del libro"
             className="group mx-auto block max-w-md"
           >
             <img
@@ -120,6 +137,266 @@ function LibroPage() {
               className="w-full rounded-[28px] object-cover shadow-[0_34px_60px_-28px] shadow-primary/45 ring-1 ring-white/70 transition-transform duration-500 group-hover:-translate-y-1"
             />
           </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Formatos: un banner por cada forma de tener el libro               */
+/* ------------------------------------------------------------------ */
+
+type Formato = {
+  id: string;
+  etiqueta: string;
+  titulo: string;
+  frase: string;
+  puntos: string[];
+  boton: string;
+  href: string;
+  externo: boolean;
+  pronto?: boolean;
+  tema: "ebook" | "kindle" | "fisico";
+};
+
+const AVISO_EBOOK = waLink(
+  "Hola, Wendy. Quiero el ebook en PDF de «Cuando me amé de verdad». ¿Me avisas cuando esté disponible?",
+);
+
+const FORMATOS: Formato[] = [
+  {
+    id: "ebook",
+    etiqueta: "Ebook · PDF",
+    titulo: "Léelo hoy mismo",
+    frase: "La versión digital llega a tu correo después del pago, para leer donde quieras.",
+    puntos: [
+      "Llega a tu correo en minutos",
+      "En el celular, la tablet o la computadora",
+      "Pago seguro por Hotmart",
+      "7 días de garantía",
+    ],
+    boton: LIBRO_HOTMART_URL ? "Comprar el ebook" : "Avísame cuando salga",
+    href: LIBRO_HOTMART_URL || AVISO_EBOOK,
+    externo: true,
+    pronto: !LIBRO_HOTMART_URL,
+    tema: "ebook",
+  },
+  {
+    id: "kindle",
+    etiqueta: "Kindle",
+    titulo: "En tu Kindle o en la app",
+    frase: "Se descarga al instante desde Amazon y lo lees en tu Kindle o en la app gratuita.",
+    puntos: [
+      "Descarga inmediata",
+      "No necesitas un Kindle: funciona en la app",
+      "Ajusta la letra y subraya tus frases",
+      "Compra segura en Amazon",
+    ],
+    boton: "Comprar en Kindle",
+    href: LIBRO_KINDLE_URL,
+    externo: true,
+    tema: "kindle",
+  },
+  {
+    id: "fisico",
+    etiqueta: "Libro físico · Tapa blanda",
+    titulo: "Para tenerlo en tus manos",
+    frase: "El libro impreso, para subrayarlo, escribir en sus márgenes o regalarlo con intención.",
+    puntos: ["Tapa blanda", "Ideal para regalar", "Envío a través de Amazon"],
+    boton: "Comprar libro físico",
+    href: LIBRO_FISICO_URL,
+    externo: true,
+    tema: "fisico",
+  },
+];
+
+const TEMAS = {
+  ebook: {
+    caja: "bg-gradient-to-br from-book-deep via-book to-book-deep text-book-cream",
+    etiqueta: "border-book-gold/40 text-book-gold",
+    titulo: "text-book-cream",
+    texto: "text-book-cream/80",
+    check: "text-book-gold",
+    boton: "bg-book-gold text-book-deep hover:brightness-105",
+    fondoVisual:
+      "bg-[radial-gradient(60%_60%_at_50%_45%,oklch(0.80_0.09_75/0.25),transparent_70%)]",
+  },
+  kindle: {
+    caja: "bg-gradient-to-br from-primary via-[oklch(0.48_0.15_305)] to-accent text-primary-foreground",
+    etiqueta: "border-white/40 text-white/90",
+    titulo: "text-white",
+    texto: "text-white/85",
+    check: "text-white",
+    boton: "bg-white text-primary hover:bg-book-cream",
+    fondoVisual: "bg-[radial-gradient(60%_60%_at_50%_45%,oklch(1_0_0/0.22),transparent_70%)]",
+  },
+  fisico: {
+    caja: "bg-book-cream text-book ring-1 ring-book/10",
+    etiqueta: "border-book/25 text-book-gold-ink",
+    titulo: "text-book",
+    texto: "text-book/80",
+    check: "text-book-gold-ink",
+    boton: "bg-book text-book-cream hover:bg-book-deep",
+    fondoVisual:
+      "bg-[radial-gradient(60%_60%_at_50%_45%,oklch(0.66_0.10_70/0.18),transparent_70%)]",
+  },
+} as const;
+
+/* Imagen del libro dentro de un marco según el formato. */
+function Visual({ tema }: { tema: Formato["tema"] }) {
+  if (tema === "fisico") {
+    return (
+      <img
+        src={bookImg}
+        alt="Libro físico Cuando me amé de verdad"
+        loading="lazy"
+        className="w-full max-w-[260px] rotate-2 rounded-2xl object-cover shadow-[0_24px_40px_-20px] shadow-book/60 ring-1 ring-white/70"
+      />
+    );
+  }
+  // Ebook: pantalla de tablet. Kindle: lector con borde oscuro.
+  const marco =
+    tema === "ebook"
+      ? "rounded-[22px] border-[7px] border-book-deep bg-book-deep shadow-[0_24px_40px_-18px_rgba(0,0,0,0.6)] ring-1 ring-book-gold/30"
+      : "rounded-[18px] border-[10px] border-b-[22px] border-[oklch(0.22_0.01_300)] bg-[oklch(0.22_0.01_300)] shadow-[0_24px_40px_-18px_rgba(0,0,0,0.5)]";
+  return (
+    <div className={`w-full max-w-[200px] -rotate-2 overflow-hidden ${marco}`}>
+      <img
+        src={bookImg}
+        alt=""
+        loading="lazy"
+        className={`aspect-[3/4] w-full rounded-[12px] object-cover ${tema === "kindle" ? "grayscale-[0.15]" : ""}`}
+      />
+    </div>
+  );
+}
+
+function Formatos() {
+  return (
+    <section id="formatos" className="scroll-mt-24 bg-background py-16 md:py-24">
+      <div className="mx-auto max-w-5xl px-6">
+        <div className="reveal text-center">
+          <p className="text-xs uppercase tracking-[0.3em] text-primary">Adquiere mi libro</p>
+          <h2 className="mt-3 font-serif text-4xl leading-tight md:text-5xl">
+            Elige cómo <span className="italic text-primary">leerlo</span>
+          </h2>
+          <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">
+            El mismo libro en tres formatos. Escoge el que mejor vaya contigo.
+          </p>
+        </div>
+
+        <div className="mt-12 grid gap-6">
+          {FORMATOS.map((f) => {
+            const t = TEMAS[f.tema];
+            return (
+              <article
+                key={f.id}
+                id={`formato-${f.id}`}
+                className={`reveal relative grid overflow-hidden rounded-[28px] shadow-[0_26px_50px_-30px] shadow-book/50 md:grid-cols-[0.8fr_1.2fr] ${t.caja}`}
+              >
+                <div
+                  className={`flex items-center justify-center px-8 pb-2 pt-10 md:py-12 ${t.fondoVisual}`}
+                >
+                  <Visual tema={f.tema} />
+                </div>
+
+                <div className="px-7 pb-9 pt-6 md:py-12 md:pl-2 md:pr-12">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`rounded-full border px-3 py-1 text-[0.65rem] uppercase tracking-[0.2em] ${t.etiqueta}`}
+                    >
+                      {f.etiqueta}
+                    </span>
+                    {f.pronto && (
+                      <span className="rounded-full bg-book-gold px-3 py-1 text-[0.65rem] uppercase tracking-[0.2em] text-book-deep">
+                        Muy pronto
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className={`mt-4 font-serif text-3xl leading-tight md:text-4xl ${t.titulo}`}>
+                    {f.titulo}
+                  </h3>
+                  <p className={`mt-2 max-w-md text-sm leading-relaxed ${t.texto}`}>{f.frase}</p>
+
+                  <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+                    {f.puntos.map((p) => (
+                      <li key={p} className={`flex items-start gap-2 text-sm ${t.texto}`}>
+                        <Check size={16} className={`mt-0.5 shrink-0 ${t.check}`} />
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <a
+                    href={f.href}
+                    target={f.externo ? "_blank" : undefined}
+                    rel={f.externo ? "noopener noreferrer" : undefined}
+                    className={`group mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-medium shadow-sm transition-all hover:-translate-y-0.5 sm:w-auto ${t.boton}`}
+                  >
+                    {f.boton}
+                    <ArrowRight
+                      size={15}
+                      className="transition-transform group-hover:translate-x-1"
+                    />
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Preguntas frecuentes                                               */
+/* ------------------------------------------------------------------ */
+
+const PREGUNTAS = [
+  {
+    p: "¿Qué formato me conviene?",
+    r: "Si quieres empezar hoy y leer en el celular o la computadora, el ebook en PDF. Si lees en Kindle o en su app, la versión Kindle. Y si te gusta subrayar a mano o quieres regalarlo, el libro físico.",
+  },
+  {
+    p: "¿Cómo recibo el ebook en PDF?",
+    r: "Después del pago por Hotmart, el acceso llega al correo que escribiste al comprar. Desde ahí lo descargas y lo lees en cualquier dispositivo.",
+  },
+  {
+    p: "¿Necesito un Kindle para leer la versión Kindle?",
+    r: "No. Puedes leerla en la app gratuita de Kindle para celular, tablet o computadora.",
+  },
+  {
+    p: "¿Tienes otra pregunta?",
+    r: "Escríbeme por WhatsApp o Instagram y con gusto te ayudo.",
+  },
+];
+
+function Preguntas() {
+  return (
+    <section className="pb-20 md:pb-28">
+      <div className="reveal mx-auto max-w-3xl px-6">
+        <h2 className="text-center font-serif text-3xl md:text-4xl">
+          Preguntas <span className="italic text-primary">frecuentes</span>
+        </h2>
+        <div className="mt-8 divide-y divide-border rounded-3xl border border-border bg-card">
+          {PREGUNTAS.map((q) => (
+            <details
+              key={q.p}
+              className="group px-6 py-5 [&_summary::-webkit-details-marker]:hidden"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-serif text-xl">
+                {q.p}
+                <ChevronDown
+                  size={18}
+                  className="shrink-0 text-primary transition-transform group-open:rotate-180"
+                />
+              </summary>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{q.r}</p>
+            </details>
+          ))}
         </div>
       </div>
     </section>
