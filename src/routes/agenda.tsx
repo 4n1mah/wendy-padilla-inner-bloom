@@ -15,16 +15,16 @@ export const Route = createFileRoute("/agenda")({
   validateSearch: (s) => searchSchema.parse(s),
   head: () => ({
     meta: [
-      { title: "Agenda tu acompañamiento — Wendy Padilla" },
+      { title: "Agenda tu mentoría — Wendy Padilla" },
       {
         name: "description",
         content:
           "Reserva tu sesión online con Wendy Padilla: elige día, servicio y hora, y paga en RD$ o US$.",
       },
-      { property: "og:title", content: "Agenda tu acompañamiento — Wendy Padilla" },
+      { property: "og:title", content: "Agenda tu mentoría — Wendy Padilla" },
       {
         property: "og:description",
-        content: "Elige día, servicio y hora para tu sesión de acompañamiento online.",
+        content: "Elige día, servicio y hora para tu sesión de mentoría online.",
       },
     ],
   }),

@@ -20,7 +20,7 @@ const TITULOS = {
     titulo: "Cuéntanos sobre ti",
     ayuda: "Queremos saber más de ti para comenzar tu mentoría.",
   },
-  servicio: { titulo: "¿Qué acompañamiento buscas?", ayuda: "Elige el servicio para tu sesión." },
+  servicio: { titulo: "¿Qué mentoría buscas?", ayuda: "Elige el servicio para tu sesión." },
   fecha: {
     titulo: "¿Qué día y a qué hora?",
     ayuda: "Elige una fecha para ver las horas disponibles.",

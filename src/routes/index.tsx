@@ -3,7 +3,6 @@ import { ArrowRight, ShoppingCart } from "lucide-react";
 import { WendyPhoto } from "@/components/site/WendyPhoto";
 import bookImg from "@/assets/wendy-book.jpg";
 import { services } from "@/lib/services";
-import { LIBRO_URL } from "@/lib/site";
 import { useReveal } from "@/components/site/Reveal";
 
 export const Route = createFileRoute("/")({
@@ -215,8 +214,8 @@ function Home() {
           <div className="reveal">
             <Link
               to="/libro"
-              viewTransition
-              aria-label="Conocer el libro"
+              hash="formatos"
+              aria-label="Adquiere mi libro"
               className="group relative mx-auto block max-w-sm"
             >
               <span
@@ -256,20 +255,12 @@ function Home() {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link
                 to="/libro"
-                viewTransition
+                hash="formatos"
                 className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm text-primary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
               >
-                Conocer el libro
+                <ShoppingCart size={15} /> Adquiere mi libro
                 <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
               </Link>
-              <a
-                href={LIBRO_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-7 py-3.5 text-sm text-foreground transition-colors hover:border-primary/40 hover:text-primary"
-              >
-                <ShoppingCart size={15} /> Comprar en Amazon
-              </a>
             </div>
           </div>
 

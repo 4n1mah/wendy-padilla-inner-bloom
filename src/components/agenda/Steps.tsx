@@ -93,7 +93,7 @@ export function StartCTA({ onStart, leaving = false }: { onStart: () => void; le
           disabled={leaving}
           className="group inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-primary to-accent px-9 py-5 text-base text-primary-foreground shadow-lg transition-all hover:-translate-y-1 hover:shadow-xl md:px-12 md:py-6 md:text-lg"
         >
-          Agenda tu acompañamiento ahora
+          Agenda tu mentoría ahora
           <ArrowRight size={20} className="transition-transform group-hover:translate-x-1" />
         </button>
       </div>
