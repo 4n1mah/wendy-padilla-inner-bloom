@@ -10,6 +10,7 @@ import {
   ShoppingCart,
 } from "lucide-react";
 import { useRef, useState } from "react";
+import { z } from "zod";
 import bookImg from "@/assets/wendy-book.jpg";
 import { useReveal } from "@/components/site/Reveal";
 import {
@@ -21,7 +22,13 @@ import {
   waLink,
 } from "@/lib/site";
 
+const searchSchema = z.object({
+  // Temporal: estilo de la baraja de formatos, para comparar opciones.
+  baraja: z.enum(["abanico", "coverflow", "plano"]).optional().catch(undefined),
+});
+
 export const Route = createFileRoute("/libro")({
+  validateSearch: (s) => searchSchema.parse(s),
   head: () => ({
     meta: [
       { title: "Cuando me amé de verdad | Libro de Wendy Padilla" },
@@ -266,7 +273,7 @@ function Visual({ tema }: { tema: Formato["tema"] }) {
         alt="Libro físico Cuando me amé de verdad"
         loading="lazy"
         draggable={false}
-        className="w-full max-w-[210px] rotate-2 md:max-w-[260px] rounded-2xl object-cover shadow-[0_24px_40px_-20px] shadow-book/60 ring-1 ring-white/70"
+        className="w-full max-w-[170px] rotate-2 rounded-2xl object-cover shadow-[0_24px_40px_-20px] shadow-book/60 ring-1 ring-white/70 md:max-w-[190px]"
       />
     );
   }
@@ -276,7 +283,7 @@ function Visual({ tema }: { tema: Formato["tema"] }) {
       ? "rounded-[22px] border-[7px] border-book-deep bg-book-deep shadow-[0_24px_40px_-18px_rgba(0,0,0,0.6)] ring-1 ring-book-gold/30"
       : "rounded-[18px] border-[10px] border-b-[22px] border-[oklch(0.22_0.01_300)] bg-[oklch(0.22_0.01_300)] shadow-[0_24px_40px_-18px_rgba(0,0,0,0.5)]";
   return (
-    <div className={`w-full max-w-[200px] -rotate-2 overflow-hidden ${marco}`}>
+    <div className={`w-full max-w-[150px] -rotate-2 overflow-hidden md:max-w-[165px] ${marco}`}>
       <img
         src={bookImg}
         alt=""
@@ -288,17 +295,18 @@ function Visual({ tema }: { tema: Formato["tema"] }) {
   );
 }
 
+/* Tarjeta vertical de un formato: imagen arriba, texto y botón abajo. */
 function FormatoCard({ f, className = "" }: { f: Formato; className?: string }) {
   const t = TEMAS[f.tema];
   return (
     <article
-      className={`relative grid overflow-hidden rounded-[28px] md:grid-cols-[0.8fr_1.2fr] ${t.caja} ${className}`}
+      className={`relative flex flex-col overflow-hidden rounded-[28px] ${t.caja} ${className}`}
     >
-      <div className={`flex items-center justify-center px-8 pb-2 pt-10 md:py-12 ${t.fondoVisual}`}>
+      <div className={`flex items-center justify-center px-6 pb-1 pt-8 ${t.fondoVisual}`}>
         <Visual tema={f.tema} />
       </div>
 
-      <div className="px-7 pb-9 pt-6 md:py-12 md:pl-2 md:pr-12">
+      <div className="flex flex-1 flex-col px-6 pb-7 pt-5 md:px-8">
         <div className="flex flex-wrap items-center gap-2">
           <span
             className={`rounded-full border px-3 py-1 text-[0.65rem] uppercase tracking-[0.2em] ${t.etiqueta}`}
@@ -312,12 +320,10 @@ function FormatoCard({ f, className = "" }: { f: Formato; className?: string }) 
           )}
         </div>
 
-        <h3 className={`mt-4 font-serif text-3xl leading-tight md:text-4xl ${t.titulo}`}>
-          {f.titulo}
-        </h3>
-        <p className={`mt-2 max-w-md text-sm leading-relaxed ${t.texto}`}>{f.frase}</p>
+        <h3 className={`mt-3 font-serif text-3xl leading-tight ${t.titulo}`}>{f.titulo}</h3>
+        <p className={`mt-2 text-sm leading-relaxed ${t.texto}`}>{f.frase}</p>
 
-        <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+        <ul className="mt-4 grid gap-1.5">
           {f.puntos.map((p) => (
             <li key={p} className={`flex items-start gap-2 text-sm ${t.texto}`}>
               <Check size={16} className={`mt-0.5 shrink-0 ${t.check}`} />
@@ -326,11 +332,12 @@ function FormatoCard({ f, className = "" }: { f: Formato; className?: string }) 
           ))}
         </ul>
 
+        <div className="flex-1" />
         <a
           href={f.href}
           target={f.externo ? "_blank" : undefined}
           rel={f.externo ? "noopener noreferrer" : undefined}
-          className={`group mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-medium shadow-sm transition-all hover:-translate-y-0.5 sm:w-auto ${t.boton}`}
+          className={`group mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-medium shadow-sm transition-all hover:-translate-y-0.5 ${t.boton}`}
         >
           {f.boton}
           <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
@@ -340,9 +347,23 @@ function FormatoCard({ f, className = "" }: { f: Formato; className?: string }) 
   );
 }
 
-/* Formatos en slide: una tarjeta al frente y las otras asomándose detrás.
-   Se cambia deslizando con el dedo (o arrastrando), con las pestañas o con las flechas. */
-function FormatosSlide() {
+/* ------------------------------------------------------------------ */
+/* Baraja: la tarjeta elegida al frente, una a cada lado              */
+/* ------------------------------------------------------------------ */
+
+type EstiloBaraja = "abanico" | "coverflow" | "plano";
+
+/** Posición de cada tarjeta según el estilo: rel = -1 (izquierda), 0 (frente), 1 (derecha). */
+function transformBaraja(estilo: EstiloBaraja, rel: number, dx: number) {
+  if (rel === 0) return `translateX(${dx}px) rotate(${dx / 40}deg)`;
+  const s = rel; // -1 o 1
+  if (estilo === "abanico")
+    return `translateX(${s * 58}%) translateY(4%) rotate(${s * 9}deg) scale(0.86)`;
+  if (estilo === "coverflow") return `translateX(${s * 56}%) rotateY(${-s * 40}deg) scale(0.86)`;
+  return `translateX(${s * 68}%) scale(0.84)`;
+}
+
+function FormatosBaraja({ estilo }: { estilo: EstiloBaraja }) {
   const n = FORMATOS.length;
   const [activo, setActivo] = useState(0);
   const [dx, setDx] = useState(0);
@@ -376,16 +397,19 @@ function FormatosSlide() {
   };
   const terminar = () => {
     if (arrastrando.current) {
-      if (dx < -60) ir(activo + 1);
-      else if (dx > 60) ir(activo - 1);
+      if (dx < -50) ir(activo + 1);
+      else if (dx > 50) ir(activo - 1);
     }
     inicio.current = null;
     arrastrando.current = false;
     setDx(0);
   };
 
+  const flecha =
+    "absolute top-1/2 z-40 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_12px_28px_-10px] shadow-primary/70 ring-4 ring-background transition-transform hover:scale-110 active:scale-95 md:h-14 md:w-14";
+
   return (
-    <div className="reveal mx-auto max-w-4xl">
+    <div className="reveal">
       {/* Pestañas */}
       <div
         role="tablist"
@@ -410,86 +434,107 @@ function FormatosSlide() {
         ))}
       </div>
 
-      {/* Pila de tarjetas */}
-      <div
-        className="grid touch-pan-y select-none pt-7"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={terminar}
-        onPointerCancel={terminar}
-        onDragStart={(e) => e.preventDefault()}
-        onClickCapture={(e) => {
-          // Si fue un arrastre, no abras el enlace del botón.
-          if (movio.current) {
-            e.preventDefault();
-            e.stopPropagation();
-            movio.current = false;
-          }
-        }}
-      >
-        {FORMATOS.map((f, i) => {
-          const pos = (i - activo + n) % n; // 0 = al frente
-          const frente = pos === 0;
-          const transform = frente
-            ? `translateX(${dx}px) rotate(${dx / 30}deg)`
-            : `translateY(${-14 * pos}px) scale(${1 - 0.05 * pos})`;
-          return (
-            <div
-              key={f.id}
-              aria-hidden={!frente}
-              inert={!frente}
-              className="[grid-area:1/1]"
-              style={{
-                transform,
-                transformOrigin: "top center",
-                zIndex: 30 - pos * 10,
-                transition:
-                  frente && dx !== 0
-                    ? "none"
-                    : "transform 500ms cubic-bezier(0.2,0.8,0.2,1), filter 500ms",
-                filter: frente ? "none" : "brightness(0.96) saturate(0.9)",
-              }}
-            >
-              <FormatoCard
-                f={f}
-                className={`h-full ${frente ? "shadow-[0_30px_60px_-28px] shadow-book/60" : "shadow-md"}`}
-              />
-            </div>
-          );
-        })}
-      </div>
+      <div className="relative mx-auto max-w-5xl">
+        {/* Baraja */}
+        <div
+          className="relative mx-auto grid w-[78%] max-w-[400px] touch-pan-y select-none sm:w-[60%] md:w-[400px]"
+          style={estilo === "coverflow" ? { perspective: "1200px" } : undefined}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={terminar}
+          onPointerCancel={terminar}
+          onDragStart={(e) => e.preventDefault()}
+          onClickCapture={(e) => {
+            // Si fue un arrastre, no abras el enlace del botón.
+            if (movio.current) {
+              e.preventDefault();
+              e.stopPropagation();
+              movio.current = false;
+            }
+          }}
+        >
+          {FORMATOS.map((f, i) => {
+            const rel = ((i - activo + n + 1) % n) - 1; // -1, 0, 1
+            const frente = rel === 0;
+            return (
+              <div
+                key={f.id}
+                className="relative [grid-area:1/1]"
+                style={{
+                  transform: transformBaraja(estilo, rel, dx),
+                  transformOrigin: estilo === "abanico" ? "50% 100%" : "50% 50%",
+                  zIndex: frente ? 30 : 20,
+                  transition:
+                    frente && dx !== 0
+                      ? "none"
+                      : "transform 550ms cubic-bezier(0.2,0.8,0.2,1), filter 550ms",
+                  filter: frente ? "none" : "brightness(0.93)",
+                }}
+              >
+                <div aria-hidden={!frente} inert={!frente} className="h-full">
+                  <FormatoCard
+                    f={f}
+                    className={`h-full ${frente ? "shadow-[0_34px_60px_-26px] shadow-book/60" : "shadow-lg"}`}
+                  />
+                </div>
+                {!frente && (
+                  <button
+                    type="button"
+                    onClick={() => ir(i)}
+                    aria-label={`Ver ${f.corto}`}
+                    className="absolute inset-0 cursor-pointer rounded-[28px]"
+                  />
+                )}
+              </div>
+            );
+          })}
+        </div>
 
-      {/* Flechas */}
-      <div className="mt-6 flex items-center justify-between gap-4">
+        {/* Flechas */}
         <button
           type="button"
           onClick={() => ir(activo - 1)}
           aria-label="Formato anterior"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card transition-colors hover:border-primary/60 hover:text-primary"
+          className={`${flecha} left-0 md:left-2`}
         >
-          <ChevronLeft size={18} />
+          <ChevronLeft size={24} strokeWidth={2.25} />
         </button>
-        <p className="text-center text-xs text-muted-foreground">
-          {activo + 1} de {n} · <span className="md:hidden">Desliza para ver más</span>
-          <span className="hidden md:inline">Arrastra o usa las flechas</span>
-        </p>
         <button
           type="button"
           onClick={() => ir(activo + 1)}
           aria-label="Formato siguiente"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card transition-colors hover:border-primary/60 hover:text-primary"
+          className={`${flecha} right-0 md:right-2`}
         >
-          <ChevronRight size={18} />
+          <ChevronRight size={24} strokeWidth={2.25} />
         </button>
       </div>
+
+      {/* Puntos */}
+      <div className="mt-8 flex items-center justify-center gap-2">
+        {FORMATOS.map((f, i) => (
+          <button
+            key={f.id}
+            type="button"
+            onClick={() => ir(i)}
+            aria-label={`Ir a ${f.corto}`}
+            className={`h-2.5 rounded-full transition-all ${i === activo ? "w-8 bg-primary" : "w-2.5 bg-primary/25 hover:bg-primary/50"}`}
+          />
+        ))}
+      </div>
+      <p className="mt-3 text-center text-xs text-muted-foreground">
+        <span className="md:hidden">Desliza o toca las flechas para ver los otros formatos</span>
+        <span className="hidden md:inline">Usa las flechas o toca una tarjeta para verla</span>
+      </p>
     </div>
   );
 }
 
 function Formatos() {
+  // Temporal, para comparar opciones: ?baraja=abanico | coverflow | plano
+  const { baraja } = Route.useSearch();
   return (
-    <section id="formatos" className="scroll-mt-24 bg-background py-16 md:py-24">
-      <div className="mx-auto max-w-5xl px-6">
+    <section id="formatos" className="scroll-mt-24 overflow-x-clip bg-background py-16 md:py-24">
+      <div className="mx-auto max-w-5xl px-4 md:px-6">
         <div className="reveal text-center">
           <p className="text-xs uppercase tracking-[0.3em] text-primary">Adquiere mi libro</p>
           <h2 className="mt-3 font-serif text-4xl leading-tight md:text-5xl">
@@ -501,7 +546,7 @@ function Formatos() {
         </div>
 
         <div className="mt-10 md:mt-12">
-          <FormatosSlide />
+          <FormatosBaraja estilo={baraja ?? "abanico"} />
         </div>
       </div>
     </section>
