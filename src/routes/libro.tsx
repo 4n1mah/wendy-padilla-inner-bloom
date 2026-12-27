@@ -10,7 +10,6 @@ import {
   ShoppingCart,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import { z } from "zod";
 import bookImg from "@/assets/wendy-book.jpg";
 import { useReveal } from "@/components/site/Reveal";
 import {
@@ -22,13 +21,7 @@ import {
   waLink,
 } from "@/lib/site";
 
-const searchSchema = z.object({
-  // Vista de los formatos en PC: "lista" (por defecto) o "slide".
-  formatos: z.enum(["lista", "slide"]).optional().catch(undefined),
-});
-
 export const Route = createFileRoute("/libro")({
-  validateSearch: (s) => searchSchema.parse(s),
   head: () => ({
     meta: [
       { title: "Cuando me amé de verdad | Libro de Wendy Padilla" },
@@ -347,22 +340,7 @@ function FormatoCard({ f, className = "" }: { f: Formato; className?: string }) 
   );
 }
 
-/* Vista en lista: un banner debajo del otro. */
-function FormatosLista() {
-  return (
-    <div className="grid gap-6">
-      {FORMATOS.map((f) => (
-        <FormatoCard
-          key={f.id}
-          f={f}
-          className="reveal shadow-[0_26px_50px_-30px] shadow-book/50"
-        />
-      ))}
-    </div>
-  );
-}
-
-/* Vista en slide: una tarjeta al frente y las otras asomándose detrás.
+/* Formatos en slide: una tarjeta al frente y las otras asomándose detrás.
    Se cambia deslizando con el dedo (o arrastrando), con las pestañas o con las flechas. */
 function FormatosSlide() {
   const n = FORMATOS.length;
@@ -509,8 +487,6 @@ function FormatosSlide() {
 }
 
 function Formatos() {
-  // Vista en PC: ?formatos=slide muestra el slide; si no, la lista. En celular siempre es slide.
-  const { formatos } = Route.useSearch();
   return (
     <section id="formatos" className="scroll-mt-24 bg-background py-16 md:py-24">
       <div className="mx-auto max-w-5xl px-6">
@@ -525,12 +501,7 @@ function Formatos() {
         </div>
 
         <div className="mt-10 md:mt-12">
-          <div className="md:hidden">
-            <FormatosSlide />
-          </div>
-          <div className="hidden md:block">
-            {formatos === "slide" ? <FormatosSlide /> : <FormatosLista />}
-          </div>
+          <FormatosSlide />
         </div>
       </div>
     </section>
