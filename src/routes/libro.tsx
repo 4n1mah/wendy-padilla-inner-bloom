@@ -49,6 +49,7 @@ function LibroPage() {
       <Hero />
       <Formatos />
       <Preguntas />
+      <AvisoLegal />
     </>
   );
 }
@@ -604,6 +605,50 @@ function Preguntas() {
             </details>
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+/* Aviso legal al pie de la página del libro (derechos de autor, alcance del
+   libro y soporte). Ley 65-00 = Ley sobre Derecho de Autor de la República
+   Dominicana. */
+function AvisoLegal() {
+  const anio = new Date().getFullYear();
+  return (
+    <section className="border-t border-book/10 bg-book-cream/70 py-14 md:py-16">
+      <div className="mx-auto max-w-4xl space-y-4 px-6 text-sm leading-relaxed text-foreground/70">
+        <p>
+          <span className="font-medium text-foreground">© {anio} Wendy Padilla</span> · Cuando me
+          amé de verdad · Todos los derechos reservados
+        </p>
+        <p>
+          El ebook es un libro digital en PDF: se envía al correo que indiques al momento de la
+          compra. Las versiones Kindle y de tapa blanda se compran y se entregan a través de Amazon.
+          Al realizar la compra aceptas los términos de uso y los derechos de autor: todo el
+          contenido (textos, ilustraciones, fotos, marcas y archivos digitales) está protegido por
+          la Ley 65-00 sobre Derecho de Autor de la República Dominicana y por el Convenio de Berna;
+          queda prohibida su copia, reproducción, distribución o venta sin autorización escrita de
+          la autora.
+        </p>
+        <p>
+          <span className="italic">Cuando me amé de verdad</span> es una guía de autoconocimiento,
+          amor propio y desarrollo personal. Su lectura es complementaria y no sustituye un proceso
+          terapéutico individual con un profesional de la psicología o la psiquiatría, especialmente
+          en casos de ansiedad, depresión, ataques de pánico u otras condiciones de salud mental.
+        </p>
+        <p>
+          Soporte:{" "}
+          <a
+            href={waLink("Hola Wendy, necesito ayuda con mi compra del libro.")}
+            target="_blank"
+            rel="noreferrer"
+            className="underline decoration-foreground/30 underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
+          >
+            WhatsApp 809-487-1559
+          </a>{" "}
+          · te respondo personalmente
+        </p>
       </div>
     </section>
   );
